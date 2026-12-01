@@ -6,24 +6,45 @@ authors:
   - name: "Mickaël CANOUIL, _Ph.D._"
     orcid: "0000-0002-3396-4549"
     url: "https://mickael.canouil.fr"
+page-layout: full
+title-block-style: none
+toc: false
+anchor-sections: false
 ---
 
-Putting a RevealJS fragment on a list item marks the text, not the item, so the bullets and numbers all appear at once while the words arrive one by one.
-The list looks broken for as long as it takes to fill in.
+::: {.atelier-landing}
 
-`fragmention` moves the fragment up to the item.
-Write an empty marker span at the start and its classes and attributes are hoisted onto the `<li>`, so the marker arrives with its text.
+::: {.atelier-hero .centred}
 
-## Installation
+::: {.atelier-hero-text}
 
-```bash
+[Quarto filter]{.atelier-eyebrow}
+
+# RevealJS Fragmention
+
+[Reveal a whole list item, marker and all.]{.atelier-lead}
+
+::: {.atelier-actions}
+
+[Get started](#quick-start){.btn .btn-primary .btn-lg}
+[See the examples](examples.qmd){.btn .btn-outline-primary .btn-lg}
+
+:::
+
+::: {.panel-tabset}
+
+## Terminal
+
+```{.bash filename="Terminal"}
 quarto add {{< var extension.reference >}}
 ```
 
 This will install the extension under the `_extensions` subdirectory.
 If you are using version control, you will want to check in this directory.
 
-Or install it from your editor with [Quarto Wizard](https://m.canouil.dev/quarto-wizard):
+## Quarto Wizard
+
+Install it from your editor with [Quarto Wizard](https://m.canouil.dev/quarto-wizard):
 
 ::: {.btn-group role="group" aria-label="Quarto Wizard installer options"}
 
@@ -32,6 +53,20 @@ Or install it from your editor with [Quarto Wizard](https://m.canouil.dev/quarto
 [VSCodium](vscodium://mcanouil.quarto-wizard/install?repo={{< var extension.wizard-reference >}}){.btn .btn-outline-primary title="Install {{< var extension.reference >}} in VSCodium using the Quarto Wizard extension."}
 
 :::
+
+:::
+
+:::
+
+:::
+
+:::
+
+Putting a RevealJS fragment on a list item marks the text, not the item, so the bullets and numbers all appear at once while the words arrive one by one.
+The list looks broken for as long as it takes to fill in.
+
+`fragmention` moves the fragment up to the item.
+Write an empty marker span at the start and its classes and attributes are hoisted onto the `<li>`, so the marker arrives with its text.
 
 ## Quick start
 
