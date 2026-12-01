@@ -227,9 +227,11 @@ local function strip_leading_fragment(item)
 end
 
 --- Check a fragment marker against the schema once, when it is consumed.
---- @param span pandoc.Span
+--- @param span pandoc.Span|nil The marker span, or nil when the item has none
 local function check_fragment_span(span)
-  checker:element(span)
+  if span then
+    checker:element(span)
+  end
 end
 
 --- Detect the leading fragment span on an item, if any.
@@ -296,9 +298,7 @@ local function render_list_items_html(items)
   local lines = {}
   for _, item in ipairs(items) do
     local frag_span = get_item_fragment_span(item)
-    if frag_span then
-      check_fragment_span(frag_span)
-    end
+    check_fragment_span(frag_span)
     local stripped = frag_span and strip_leading_fragment(item) or pandoc.Blocks(item)
     table.insert(lines,
       open_fragment_element('li', frag_span)
@@ -367,9 +367,7 @@ local function render_definition_list_html(list)
     table.insert(lines, '<dt>' .. render_inlines_html(pandoc.Inlines(term)) .. '</dt>')
     for _, definition in ipairs(definitions) do
       local frag_span = get_item_fragment_span(definition)
-      if frag_span then
-        check_fragment_span(frag_span)
-      end
+      check_fragment_span(frag_span)
       local stripped = frag_span and strip_leading_fragment(definition) or pandoc.Blocks(definition)
       table.insert(lines,
         open_fragment_element('dd', frag_span)
