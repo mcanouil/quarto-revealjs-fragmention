@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- feat: Check `fragment-index` against the extension schema while the document is built, so a value that is not an integer is reported.
+- feat: Check `fragment-index` on empty marker spans and on table rows and cells against the extension schema in Reveal.js output, so a value that is not an integer is reported.
 
 ## 0.2.2 (2026-09-23)
 

@@ -441,14 +441,14 @@ local function process_table(el)
   local function process_rows(rows)
     for _, row in ipairs(rows) do
       if row.attr and row.attr.classes:includes('fragment') then
-        checker:element(row.attr)
+        checker:attributes(row.attr.attributes, 'fragment')
         if fix_fragment_attr(row.attr) then
           changed = true
         end
       end
       for _, cell in ipairs(row.cells) do
         if cell.attr and cell.attr.classes:includes('fragment') then
-          checker:element(cell.attr)
+          checker:attributes(cell.attr.attributes, 'fragment')
           if fix_fragment_attr(cell.attr) then
             changed = true
           end
