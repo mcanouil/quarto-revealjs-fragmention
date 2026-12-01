@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.0 (2026-12-01)
+
 - feat: Check `fragment-index` on every `.fragment` span and div, and on table rows and cells, against the extension schema in Reveal.js output, so a value that is not an integer is reported.
 
 ## 0.2.2 (2026-09-23)
