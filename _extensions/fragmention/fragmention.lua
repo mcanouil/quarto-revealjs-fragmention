@@ -226,14 +226,6 @@ local function strip_leading_fragment(item)
   return blocks
 end
 
---- Check a fragment marker against the schema once, when it is consumed.
---- @param span pandoc.Span|nil The marker span, or nil when the item has none
-local function check_fragment_span(span)
-  if span then
-    checker:element(span)
-  end
-end
-
 --- Detect the leading fragment span on an item, if any.
 --- @param item table List of Blocks
 --- @return pandoc.Span|nil
@@ -298,7 +290,6 @@ local function render_list_items_html(items)
   local lines = {}
   for _, item in ipairs(items) do
     local frag_span = get_item_fragment_span(item)
-    check_fragment_span(frag_span)
     local stripped = frag_span and strip_leading_fragment(item) or pandoc.Blocks(item)
     table.insert(lines,
       open_fragment_element('li', frag_span)
@@ -367,7 +358,6 @@ local function render_definition_list_html(list)
     table.insert(lines, '<dt>' .. render_inlines_html(pandoc.Inlines(term)) .. '</dt>')
     for _, definition in ipairs(definitions) do
       local frag_span = get_item_fragment_span(definition)
-      check_fragment_span(frag_span)
       local stripped = frag_span and strip_leading_fragment(definition) or pandoc.Blocks(definition)
       table.insert(lines,
         open_fragment_element('dd', frag_span)
@@ -473,6 +463,14 @@ local function process_table(el)
   return nil
 end
 
+--- Check a Span or Div carrying the `fragment` class against the schema.
+--- @param el pandoc.Span|pandoc.Div
+local function check_fragment_element(el)
+  if el.classes:includes('fragment') then
+    checker:element(el)
+  end
+end
+
 -- ============================================================================
 -- FILTER ENTRY POINT
 -- ============================================================================
@@ -480,6 +478,12 @@ end
 return {
   {
     Meta = read_meta,
+  },
+  {
+    -- Runs before the list pass consumes the empty marker spans, so each
+    -- fragment element is checked once, whether or not the filter rewrites it.
+    Span = check_fragment_element,
+    Div = check_fragment_element,
   },
   {
     traverse = 'topdown',
@@ -518,7 +522,6 @@ return {
       if not frag_span then
         return el
       end
-      check_fragment_span(frag_span)
       local stripped = strip_leading_fragment(el.content)
       local html = open_fragment_element('blockquote', frag_span)
         .. render_item_html(stripped)
