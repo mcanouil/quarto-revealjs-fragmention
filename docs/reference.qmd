@@ -26,7 +26,7 @@ Classes become the element's `class`, the identifier becomes its `id`, and every
 
 | Attribute | Type | Description |
 | --- | --- | --- |
-| `fragment-index` | string | The RevealJS fragment order. Written as `data-fragment-index` on the target element. |
+| `fragment-index` | integer | The RevealJS fragment order. Written as `data-fragment-index` on the target element. |
 
 : The attribute on a marker span. {.striped .hover tbl-colwidths="[22,12,66]"}
 

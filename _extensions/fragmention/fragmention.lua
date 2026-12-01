@@ -10,6 +10,18 @@
 ---   cells/rows for compatibility with pandoc-ext/list-table.
 
 -- ============================================================================
+-- SCHEMA CHECK
+-- ============================================================================
+
+--- Load modules
+local schema = require(quarto.utils.resolve_path('_vendor/quarto-wizard/schema.lua'):gsub('%.lua$', ''))
+local check = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/schema-check.lua'):gsub('%.lua$', ''))
+
+--- The schema check, built once and used for every document.
+--- A schema that cannot be read is reported and the render carries on.
+local checker = check.new(schema, 'fragmention')
+
+-- ============================================================================
 -- MODULE-LEVEL STATE
 -- ============================================================================
 
@@ -28,6 +40,8 @@ local css_injected = false
 --- @return pandoc.Meta
 local function read_meta(meta)
   css_injected = false
+  checker:options(meta)
+  checker:format('revealjs')
   return meta
 end
 
@@ -417,12 +431,14 @@ local function process_table(el)
   local function process_rows(rows)
     for _, row in ipairs(rows) do
       if row.attr and row.attr.classes:includes('fragment') then
+        checker:attributes(row.attr.attributes, 'fragment')
         if fix_fragment_attr(row.attr) then
           changed = true
         end
       end
       for _, cell in ipairs(row.cells) do
         if cell.attr and cell.attr.classes:includes('fragment') then
+          checker:attributes(cell.attr.attributes, 'fragment')
           if fix_fragment_attr(cell.attr) then
             changed = true
           end
@@ -447,6 +463,14 @@ local function process_table(el)
   return nil
 end
 
+--- Check a Span or Div carrying the `fragment` class against the schema.
+--- @param el pandoc.Span|pandoc.Div
+local function check_fragment_element(el)
+  if el.classes:includes('fragment') then
+    checker:element(el)
+  end
+end
+
 -- ============================================================================
 -- FILTER ENTRY POINT
 -- ============================================================================
@@ -454,6 +478,12 @@ end
 return {
   {
     Meta = read_meta,
+  },
+  {
+    -- Runs before the list pass consumes the empty marker spans, so each
+    -- fragment element is checked once, whether or not the filter rewrites it.
+    Span = check_fragment_element,
+    Div = check_fragment_element,
   },
   {
     traverse = 'topdown',
