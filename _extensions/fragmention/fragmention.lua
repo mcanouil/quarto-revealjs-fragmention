@@ -10,6 +10,18 @@
 ---   cells/rows for compatibility with pandoc-ext/list-table.
 
 -- ============================================================================
+-- SCHEMA CHECK
+-- ============================================================================
+
+--- Load modules
+local schema = require(quarto.utils.resolve_path('_vendor/quarto-wizard/schema.lua'):gsub('%.lua$', ''))
+local check = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/schema-check.lua'):gsub('%.lua$', ''))
+
+--- The schema check, built once and used for every document.
+--- A schema that cannot be read is reported and the render carries on.
+local checker = check.new(schema, 'fragmention')
+
+-- ============================================================================
 -- MODULE-LEVEL STATE
 -- ============================================================================
 
@@ -28,6 +40,8 @@ local css_injected = false
 --- @return pandoc.Meta
 local function read_meta(meta)
   css_injected = false
+  checker:options(meta)
+  checker:format('revealjs')
   return meta
 end
 
@@ -212,6 +226,12 @@ local function strip_leading_fragment(item)
   return blocks
 end
 
+--- Check a fragment marker against the schema once, when it is consumed.
+--- @param span pandoc.Span
+local function check_fragment_span(span)
+  checker:element(span)
+end
+
 --- Detect the leading fragment span on an item, if any.
 --- @param item table List of Blocks
 --- @return pandoc.Span|nil
@@ -276,6 +296,9 @@ local function render_list_items_html(items)
   local lines = {}
   for _, item in ipairs(items) do
     local frag_span = get_item_fragment_span(item)
+    if frag_span then
+      check_fragment_span(frag_span)
+    end
     local stripped = frag_span and strip_leading_fragment(item) or pandoc.Blocks(item)
     table.insert(lines,
       open_fragment_element('li', frag_span)
@@ -344,6 +367,9 @@ local function render_definition_list_html(list)
     table.insert(lines, '<dt>' .. render_inlines_html(pandoc.Inlines(term)) .. '</dt>')
     for _, definition in ipairs(definitions) do
       local frag_span = get_item_fragment_span(definition)
+      if frag_span then
+        check_fragment_span(frag_span)
+      end
       local stripped = frag_span and strip_leading_fragment(definition) or pandoc.Blocks(definition)
       table.insert(lines,
         open_fragment_element('dd', frag_span)
@@ -417,12 +443,14 @@ local function process_table(el)
   local function process_rows(rows)
     for _, row in ipairs(rows) do
       if row.attr and row.attr.classes:includes('fragment') then
+        checker:element(row.attr)
         if fix_fragment_attr(row.attr) then
           changed = true
         end
       end
       for _, cell in ipairs(row.cells) do
         if cell.attr and cell.attr.classes:includes('fragment') then
+          checker:element(cell.attr)
           if fix_fragment_attr(cell.attr) then
             changed = true
           end
@@ -492,6 +520,7 @@ return {
       if not frag_span then
         return el
       end
+      check_fragment_span(frag_span)
       local stripped = strip_leading_fragment(el.content)
       local html = open_fragment_element('blockquote', frag_span)
         .. render_item_html(stripped)

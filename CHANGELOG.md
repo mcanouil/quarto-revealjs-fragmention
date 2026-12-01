@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: Check `fragment-index` against the extension schema while the document is built, so a value that is not an integer is reported.
+
 ## 0.2.2 (2026-09-23)
 
 ### Documentation

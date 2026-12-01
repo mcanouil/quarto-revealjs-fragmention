@@ -6,12 +6,12 @@ $schema: https://m.canouil.dev/quarto-wizard/assets/schema/v2/extension-schema.j
 attributes:
   fragment:
     fragment-index:
-      type: string
+      type: integer
       title: Fragment order index
       description: "RevealJS fragment index controlling the order in which the hoisted fragment appears on the slide."
       examples:
-        - "1"
-        - "2"
+        - 1
+        - 2
 
 # CSS classes handled by the filter.
 classes:
