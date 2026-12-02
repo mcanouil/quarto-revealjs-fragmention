@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.4.0 (2026-12-02)
+
 - feat: Add the `enabled` switch to turn the filter off on a page.
 
 ## 0.3.0 (2026-12-01)
