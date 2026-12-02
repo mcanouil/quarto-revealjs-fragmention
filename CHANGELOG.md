@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: Add the `enabled` switch to turn the filter off on a page.
+
 ## 0.3.0 (2026-12-01)
 
 - feat: Check `fragment-index` on every `.fragment` span and div, and on table rows and cells, against the extension schema in Reveal.js output, so a value that is not an integer is reported.

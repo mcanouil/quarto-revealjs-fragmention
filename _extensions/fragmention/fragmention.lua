@@ -475,7 +475,7 @@ end
 -- FILTER ENTRY POINT
 -- ============================================================================
 
-return {
+return check.guard(checker, {
   {
     Meta = read_meta,
   },
@@ -535,4 +535,4 @@ return {
       return process_table(el)
     end,
   },
-}
+})
