@@ -17,6 +17,18 @@ quarto add mcanouil/quarto-revealjs-fragmention@0.3.0
 This will install the extension under the `_extensions` subdirectory.
 If you are using version control, you will want to check in this directory.
 
+## Turning the extension off
+
+Set `enabled: false` under `extensions.fragmention` in the front matter of a page.
+The extension then leaves that page as it is.
+Marker spans stay as you wrote them.
+
+```yaml
+extensions:
+  fragmention:
+    enabled: false
+```
+
 ## Documentation
 
 The full documentation lives at <https://m.canouil.dev/quarto-revealjs-fragmention/>: every element the filter hoists onto, the fragment classes, the `list-table` ordering, and a Reveal.js deck whose first two slides are the same list with and without the filter.

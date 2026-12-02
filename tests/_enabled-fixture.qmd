@@ -1,0 +1,11 @@
+---
+title: "enabled fixture"
+format: revealjs
+filters:
+  - fragmention
+---
+
+## Slide
+
+- []{.fragment fragment-index="1"} First item
+- []{.fragment fragment-index="2"} Second item

@@ -11,7 +11,20 @@ filters:
   - fragmention
 ```
 
-There is nothing to configure.
+The extension has one option.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Enable or disable fragmention. |
+
+Set `enabled: false` under `extensions.fragmention` to turn the filter off on one page.
+The page then keeps its marker spans as you wrote them.
+
+```yaml
+extensions:
+  fragmention:
+    enabled: false
+```
 
 ## The marker span
 

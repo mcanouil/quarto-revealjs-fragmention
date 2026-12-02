@@ -1,6 +1,12 @@
 # Schema for the fragmention extension
 $schema: https://m.canouil.dev/quarto-wizard/assets/schema/v2/extension-schema.json
 
+options:
+  enabled:
+    type: boolean
+    default: true
+    description: "Enable or disable fragmention."
+
 # Attributes accepted on an empty fragment marker span, e.g.:
 #   []{.fragment fragment-index="1"} at the start of a list item, definition or blockquote.
 attributes:
