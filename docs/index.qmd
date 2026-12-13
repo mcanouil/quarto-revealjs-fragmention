@@ -68,6 +68,27 @@ The list looks broken for as long as it takes to fill in.
 `fragmention` moves the fragment up to the item.
 Write an empty marker span at the start and its classes and attributes are hoisted onto the `<li>`, so the marker arrives with its text.
 
+## See it in action
+
+The sample is one list written twice.
+The clip steps through both slides with the Right arrow key.
+
+{{< clip assets/gallery/fragmention-clip.mp4 poster=assets/gallery/fragmention-poster.png loop >}}
+
+The same state after the first step, without the marker and with it.
+
+::: {layout-ncol=2}
+
+![Without the marker](assets/gallery/fragmention-revealjs-1.png){group="revealjs" fig-alt="A slide with three bullets already visible, and only the text of the first item shown." width="1280" height="800" loading="lazy"}
+
+![With the marker](assets/gallery/fragmention-revealjs-2.png){group="revealjs" fig-alt="A slide with a single bullet and its text, First item, and nothing else yet." width="1280" height="800" loading="lazy"}
+
+:::
+
+After the second step, the marked list shows two bullets with their text.
+
+![With the marker, second step](assets/gallery/fragmention-revealjs-3.png){group="revealjs" fig-alt="The same slide with two bullets, First item and Second item, each with its text." width="1280" height="800" loading="lazy"}
+
 ## Quick start
 
 ```yaml
