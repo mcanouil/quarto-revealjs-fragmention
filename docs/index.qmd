@@ -68,6 +68,23 @@ The list looks broken for as long as it takes to fill in.
 `fragmention` moves the fragment up to the item.
 Write an empty marker span at the start and its classes and attributes are hoisted onto the `<li>`, so the marker arrives with its text.
 
+## See it in action
+
+The sample is one list written twice.
+The clip steps through both slides with the Right arrow key.
+
+{{< clip assets/gallery/fragmention-clip.mp4 poster=assets/gallery/fragmention-poster.png autoplay loop >}}
+
+The same state after the first step, without the marker and with it.
+
+::: {layout-ncol=2}
+
+![Without the marker](assets/gallery/fragmention-revealjs-1.png){group="revealjs" fig-alt="The slide titled Without the marker after one step: three bullets show, but only the first has its text, First item, and the other two are empty." width="1163" height="462" loading="lazy"}
+
+![With the marker](assets/gallery/fragmention-revealjs-2.png){group="revealjs" fig-alt="The slide titled With the marker after one step: a single bullet with its text, First item, and no empty bullets below it." width="1163" height="462" loading="lazy"}
+
+:::
+
 ## Quick start
 
 ```yaml
@@ -90,7 +107,7 @@ The span is removed and its classes and attributes land on the item, so RevealJS
 This site is HTML, and the filter only matters where fragments do.
 The [RevealJS preview](preview.html) is a deck built by this same site; its first two slides are the same list with and without the filter, which is the whole argument in one step.
 
-![](preview.html){.embed-art loading="lazy" title="A deck revealing whole list items" style="--atelier-embed-art-ratio: 1.78;"}
+![](preview.html){.embed-art loading="lazy" title="A deck revealing whole list items" fig-alt="The RevealJS preview deck, open on its title slide, Fragmention in RevealJS, ready to step through its lists." style="--atelier-embed-art-ratio: 1.78;"}
 
 See the [Reference](reference.qmd) for every element it handles, and the [Examples](examples.qmd) for the source behind each slide.
 

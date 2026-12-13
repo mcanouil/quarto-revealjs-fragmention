@@ -1,0 +1,64 @@
+version: 1
+root: ..
+build: _samples
+output: assets/gallery
+base-path: "/quarto-revealjs-fragmention"
+inputs:
+  - _samples
+  - ../_extensions/fragmention
+  - _scripts/capture.sh
+  - _scripts/render-samples.sh
+  - _scripts/sync-extension.sh
+shots:
+  - name: fragmention-clip
+    source: _output/fragmention.html
+    kind: video
+    viewport: {width: 960, height: 540}
+    aria-label: "The same three-item list in two slides: without the marker the bullets show at once, with it each bullet arrives with its text."
+    description: "A slide titled Without the marker shows three bullets at once, First item, Second item and Third item, while only the words appear one by one. The reader presses the Right arrow key three times and the words fill in beside bullets that were there from the start. A fourth press of the Right arrow key moves to the slide titled With the marker. Only the heading and its sentence show. The reader presses the Right arrow key three times, and each press adds one bullet together with its text. No controls show in the frame."
+    steps:
+      - wait: 1000
+      - press: ArrowRight
+      - wait: 1000
+      - press: ArrowRight
+      - wait: 1000
+      - press: ArrowRight
+      - wait: 1200
+      - press: ArrowRight
+      - wait: 1000
+      - press: ArrowRight
+      - wait: 1000
+      - press: ArrowRight
+      - wait: 1000
+      - press: ArrowRight
+      - wait: 1500
+  - name: fragmention-poster
+    source: _output/fragmention.html
+    kind: revealjs
+    target: "#/without"
+    viewport: {width: 960, height: 540}
+    steps:
+      - press: ArrowRight
+  # The stills capture the slide section alone, rather than the whole window,
+  # so the list fills the image instead of sitting in a band of white. The
+  # `html` kind is what takes a CSS selector as its target. The first slide is
+  # the one without the marker, and five presses reach the first step of the
+  # slide with it: three fragments, the next slide, then one fragment.
+  - name: fragmention-revealjs-1
+    source: _output/fragmention.html
+    kind: html
+    target: "section#without"
+    viewport: {width: 1280, height: 800}
+    steps:
+      - press: ArrowRight
+  - name: fragmention-revealjs-2
+    source: _output/fragmention.html
+    kind: html
+    target: "section#with"
+    viewport: {width: 1280, height: 800}
+    steps:
+      - press: ArrowRight
+      - press: ArrowRight
+      - press: ArrowRight
+      - press: ArrowRight
+      - press: ArrowRight

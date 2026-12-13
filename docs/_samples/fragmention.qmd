@@ -1,0 +1,35 @@
+---
+pagetitle: "Fragmention"
+format:
+  revealjs:
+    theme: default
+    controls: false
+    progress: false
+    slide-number: false
+    menu: false
+    transition: none
+    center: true
+    # The stills capture the slide section alone, so it needs a margin of its
+    # own to keep the text off the edge of the image.
+    include-in-header:
+      text: |
+        <style>.reveal .slides > section { padding: 32px 40px !important; }</style>
+filters:
+  - fragmention
+---
+
+## Without the marker {#without}
+
+The fragment sits on the text, so every bullet is already there.
+
+- [First item.]{.fragment fragment-index="1"}
+- [Second item.]{.fragment fragment-index="2"}
+- [Third item.]{.fragment fragment-index="3"}
+
+## With the marker {#with}
+
+The fragment sits on the item, so the bullet arrives with its text.
+
+- []{.fragment fragment-index="1"} First item.
+- []{.fragment fragment-index="2"} Second item.
+- []{.fragment fragment-index="3"} Third item.
