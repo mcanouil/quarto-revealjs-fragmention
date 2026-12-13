@@ -73,7 +73,7 @@ Write an empty marker span at the start and its classes and attributes are hoist
 The sample is one list written twice.
 The clip steps through both slides with the Right arrow key.
 
-{{< clip assets/gallery/fragmention-clip.mp4 poster=assets/gallery/fragmention-poster.png loop >}}
+{{< clip assets/gallery/fragmention-clip.mp4 poster=assets/gallery/fragmention-poster.png autoplay loop >}}
 
 The same state after the first step, without the marker and with it.
 
