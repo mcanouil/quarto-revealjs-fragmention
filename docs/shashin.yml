@@ -39,25 +39,26 @@ shots:
     viewport: {width: 960, height: 540}
     steps:
       - press: ArrowRight
+  # The stills capture the slide section alone, rather than the whole window,
+  # so the list fills the image instead of sitting in a band of white. The
+  # `html` kind is what takes a CSS selector as its target. The first slide is
+  # the one without the marker, and five presses reach the first step of the
+  # slide with it: three fragments, the next slide, then one fragment.
   - name: fragmention-revealjs-1
     source: _output/fragmention.html
-    kind: revealjs
-    target: "#/without"
+    kind: html
+    target: "section#without"
     viewport: {width: 1280, height: 800}
     steps:
       - press: ArrowRight
   - name: fragmention-revealjs-2
     source: _output/fragmention.html
-    kind: revealjs
-    target: "#/with"
+    kind: html
+    target: "section#with"
     viewport: {width: 1280, height: 800}
     steps:
       - press: ArrowRight
-  - name: fragmention-revealjs-3
-    source: _output/fragmention.html
-    kind: revealjs
-    target: "#/with"
-    viewport: {width: 1280, height: 800}
-    steps:
+      - press: ArrowRight
+      - press: ArrowRight
       - press: ArrowRight
       - press: ArrowRight

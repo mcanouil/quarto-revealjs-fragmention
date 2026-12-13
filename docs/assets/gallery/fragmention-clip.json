@@ -1,5 +1,5 @@
 {
   "aria-label": "The same three-item list in two slides: without the marker the bullets show at once, with it each bullet arrives with its text.",
   "description": "A slide titled Without the marker shows three bullets at once, First item, Second item and Third item, while only the words appear one by one. The reader presses the Right arrow key three times and the words fill in beside bullets that were there from the start. A fourth press of the Right arrow key moves to the slide titled With the marker. Only the heading and its sentence show. The reader presses the Right arrow key three times, and each press adds one bullet together with its text. No controls show in the frame.",
-  "duration": 9.16
+  "duration": 9.32
 }
