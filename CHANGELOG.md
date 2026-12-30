@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.4.1 (2026-12-30)
+
 - fix: Keep attribute names such as `data-fragment-index`, `style` and `title` as written on list items, definitions and block quotes, so Reveal.js follows the fragment order. (#34)
 
 ## 0.4.0 (2026-12-02)
