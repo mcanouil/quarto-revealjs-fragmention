@@ -1,0 +1,11 @@
+---
+title: "attributes fixture"
+format: revealjs
+filters:
+  - fragmention
+---
+
+## Slide
+
+- []{.fragment data-fragment-index="2"} Second item
+- []{.fragment fragment-index="1" style="color: red" title="Tip" aria-label="First" data-key="x" other="y"} First item

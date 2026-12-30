@@ -114,8 +114,31 @@ local function is_empty_fragment_span(span)
       and #span.content == 0
 end
 
+--- HTML attribute names that are written without the `data-` prefix.
+local HTML_ATTRIBUTES = {
+  dir = true,
+  lang = true,
+  role = true,
+  style = true,
+  tabindex = true,
+  title = true,
+}
+
+--- Give the name of an attribute in the page, as the Pandoc HTML writer does.
+--- HTML names, `data-` names and `aria-` names stay as they are.
+--- Other names get the `data-` prefix, so fragment-index becomes
+--- data-fragment-index for RevealJS.
+--- @param key string
+--- @return string
+local function html_attr_name(key)
+  if HTML_ATTRIBUTES[key] or key:match('^data%-') or key:match('^aria%-') then
+    return key
+  end
+  return 'data-' .. key
+end
+
 --- Build an HTML attribute string from a fragment Span's classes and
---- attributes. Maps fragment-index to data-fragment-index for RevealJS.
+--- attributes.
 --- Returns an empty string if no attributes/classes/identifier are present.
 --- @param span pandoc.Span
 --- @return string
@@ -131,7 +154,7 @@ local function build_fragment_attrs(span)
   end
 
   for key, value in pairs(span.attributes) do
-    table.insert(parts, 'data-' .. key .. '="' .. escape_html_attr(value) .. '"')
+    table.insert(parts, html_attr_name(key) .. '="' .. escape_html_attr(value) .. '"')
   end
 
   return table.concat(parts, ' ')
