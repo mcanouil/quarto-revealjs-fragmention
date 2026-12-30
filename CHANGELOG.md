@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: Keep attribute names such as `data-fragment-index`, `style` and `title` as written on list items, definitions and block quotes, so Reveal.js follows the fragment order. (#34)
+
 ## 0.4.0 (2026-12-02)
 
 - feat: Add the `enabled` switch to turn the filter off on a page.
