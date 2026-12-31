@@ -1,0 +1,23 @@
+---
+title: "q2 options, set in the format"
+format:
+  revealjs:
+    slide-level: 3
+    incremental: true
+filters:
+  - fragmention
+---
+
+## Slide {#slide}
+
+- []{.fragment} First.
+
+  ### Level three
+
+  Text.
+
+- Second.
+
+> []{.fragment} Quoted.
+>
+> ## Level two

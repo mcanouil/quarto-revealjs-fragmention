@@ -4,3 +4,5 @@ project:
     - _enabled-fixture.qmd
     - _disabled-fixture.qmd
     - _attributes-fixture.qmd
+    - q2-default.qmd
+    - q2-options.qmd

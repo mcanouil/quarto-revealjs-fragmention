@@ -4,3 +4,6 @@
 /_*.html
 /_*_files/
 /_content-plain.qmd
+/q2-*.html
+/q2-*.log
+/q2-*_files/

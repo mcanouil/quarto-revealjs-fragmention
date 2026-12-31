@@ -3,6 +3,7 @@
 ## Unreleased
 
 - fix: A wrong option no longer stops a Quarto 2 build. Both versions now show a warning and write the page. (#39)
+- fix: A marked item that holds a heading no longer stops a Quarto 2 build, and Quarto 2 follows the `incremental` option. (#40)
 
 ## 0.5.0 (2026-12-31)
 
