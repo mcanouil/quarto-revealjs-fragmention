@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- fix: Keep the content of marked list items, definitions and block quotes as Quarto content, so cross-references, citations, footnotes, shortcodes and maths work in them.
+- fix: Keep the incremental steps of the items without a marker when another item of the same list has one.
+- fix: Keep the paragraph spacing of a marked list with several paragraphs per item, as in the same list without a marker.
+- docs: Say that a term is visible before its marked definition, and correct how attribute names are written.
+
 ## 0.4.1 (2026-12-30)
 
 - fix: Keep attribute names such as `data-fragment-index`, `style` and `title` as written on list items, definitions and block quotes, so Reveal.js follows the fragment order. (#34)

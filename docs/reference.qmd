@@ -35,7 +35,7 @@ An empty span at the start of an element:
 ```
 
 The span is removed, and what it carried is written onto the element that contained it.
-Classes become the element's `class`, the identifier becomes its `id`, and every attribute is written with a `data-` prefix.
+Classes become the `class` of the element, the identifier becomes its `id`, and the attributes keep the names that Pandoc gives them on a slide.
 
 | Attribute | Type | Description |
 | --- | --- | --- |
@@ -43,7 +43,8 @@ Classes become the element's `class`, the identifier becomes its `id`, and every
 
 : The attribute on a marker span. {.striped .hover tbl-colwidths="[22,12,66]"}
 
-The `data-` prefix is applied to every attribute, not to `fragment-index` alone, so an attribute already written as `data-something` becomes `data-data-something`.
+HTML names such as `style` and `title`, and names that start with `data-` or `aria-`, stay as you wrote them.
+Every other name gets the `data-` prefix.
 Any RevealJS fragment class can travel with the marker.
 
 ## Where it is hoisted to
@@ -51,13 +52,32 @@ Any RevealJS fragment class can travel with the marker.
 | Written in | Lands on | Effect |
 | --- | --- | --- |
 | A list item | `<li>` | The bullet or number appears with the text. |
-| A definition | `<dd>` | The definition and its term reveal together. |
+| A definition | `<dd>` | The definition reveals. Its term has no step of its own. |
 | A blockquote | `<blockquote>` | The whole quote reveals as one. |
 | A `list-table` cell or row | The cell or row | The whole cell or row reveals as one. |
 
 : The four targets. {.striped .hover tbl-colwidths="[26,20,54]"}
 
 Ordered and unordered lists behave alike, and nesting works: a nested item takes its own marker span.
+
+A term is on the slide from the start, because a marker span in a definition goes on the definition only.
+
+## Content of an item
+
+The content of a marked item is ordinary Quarto content.
+Cross-references, citations, footnotes, shortcodes and maths give the same result as in an item without a marker span.
+
+## Incremental lists
+
+In an incremental list, an item without a marker span keeps the step that Quarto gives it.
+A term also has its own step there.
+
+```markdown
+::: {.incremental}
+- []{.fragment .highlight-red} This item has the step of its marker span.
+- This item has the usual step.
+:::
+```
 
 ## Fragment classes
 

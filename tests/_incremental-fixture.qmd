@@ -1,0 +1,90 @@
+---
+title: "incremental fixture"
+format: revealjs
+filters:
+  - fragmention
+---
+
+## Div {#div}
+
+::: {.incremental}
+- []{.fragment .grow} Marked.
+- Plain.
+  - Plain nested.
+
+Term
+: []{.fragment .grow} Marked.
+
+Plain term
+: Plain.
+
+::: {.nonincremental}
+- []{.fragment .grow} Marked.
+- Still.
+:::
+
+- []{.fragment .grow} Marked again.
+- Plain again.
+:::
+
+- []{.fragment .grow} Marked outside.
+- Still outside.
+
+## Quote {#quote}
+
+> - []{.fragment .grow} Marked.
+> - Plain.
+
+::: {.incremental}
+> - []{.fragment .grow} Marked in a div.
+> - Plain in a div.
+:::
+
+> - Plain parent.
+>   - []{.fragment .grow} Marked nested.
+>   - Plain nested.
+
+## Marked quote {#marked-quote}
+
+> []{.fragment .grow} Text.
+>
+> - Still.
+
+## Callouts {#callouts}
+
+::: {.callout-note .incremental}
+- []{.fragment .grow} Marked.
+- Plain.
+:::
+
+:::: {.incremental}
+::: {.callout-note .nonincremental}
+- []{.fragment .grow} Marked quietly.
+- Still.
+:::
+
+::: {.callout-note}
+- []{.fragment .grow} Marked inside.
+- Plain inside.
+:::
+::::
+
+## Tabs {#tabs}
+
+::: {.panel-tabset .incremental}
+### Tab
+
+- []{.fragment .grow} Marked.
+- Plain.
+
+### Unmarked tab
+
+- Plain in a tab.
+:::
+
+## Notes {#notes}
+
+::: {.notes}
+- []{.fragment .grow} Marked.
+- Still.
+:::

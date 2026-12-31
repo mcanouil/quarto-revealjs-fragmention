@@ -31,6 +31,11 @@ local checker = check.new(schema, 'fragmention')
 --- @type boolean
 local css_injected = false
 
+--- Whether Pandoc makes each list item at the current place a fragment.
+--- Follows the writer option and the enclosing Divs during the hoist pass.
+--- @type boolean
+local incremental = false
+
 -- ============================================================================
 -- METADATA HANDLING
 -- ============================================================================
@@ -137,67 +142,48 @@ local function html_attr_name(key)
   return 'data-' .. key
 end
 
---- Build an HTML attribute string from a fragment Span's classes and
---- attributes.
---- Returns an empty string if no attributes/classes/identifier are present.
---- @param span pandoc.Span
+--- Build an HTML attribute string from the identifier, classes and attributes
+--- of an element. The attributes are in the order of their names, so two renders
+--- give the same page.
+--- @param el pandoc.Span|pandoc.Header
 --- @return string
-local function build_fragment_attrs(span)
+local function build_attrs(el)
   local parts = {}
 
-  if #span.classes > 0 then
-    table.insert(parts, 'class="' .. escape_html_attr(table.concat(span.classes, ' ')) .. '"')
+  if el.identifier ~= '' then
+    table.insert(parts, 'id="' .. escape_html_attr(el.identifier) .. '"')
   end
 
-  if span.identifier and span.identifier ~= '' then
-    table.insert(parts, 'id="' .. escape_html_attr(span.identifier) .. '"')
+  if #el.classes > 0 then
+    table.insert(parts, 'class="' .. escape_html_attr(table.concat(el.classes, ' ')) .. '"')
   end
 
-  for key, value in pairs(span.attributes) do
-    table.insert(parts, html_attr_name(key) .. '="' .. escape_html_attr(value) .. '"')
+  local keys = {}
+  for key in pairs(el.attributes) do
+    table.insert(keys, key)
+  end
+  table.sort(keys)
+  for _, key in ipairs(keys) do
+    table.insert(parts, html_attr_name(key) .. '="' .. escape_html_attr(el.attributes[key]) .. '"')
   end
 
   return table.concat(parts, ' ')
 end
 
---- Build an HTML opening tag for a wrapper element with hoisted fragment
---- attributes from a Span. When the Span is nil, a bare opening tag is emitted.
+--- Build an HTML opening tag with the attributes of an element.
 --- @param tag string The element name (e.g. "li", "dd", "blockquote")
---- @param span pandoc.Span|nil The fragment span, or nil
+--- @param el pandoc.Span|pandoc.Header|nil The element, or nil for a bare tag
 --- @return string
-local function open_fragment_element(tag, span)
-  if not span then
-    return '<' .. tag .. '>'
-  end
-  local attrs = build_fragment_attrs(span)
+local function open_element(tag, el)
+  local attrs = el and build_attrs(el) or ''
   if attrs == '' then
     return '<' .. tag .. '>'
   end
   return '<' .. tag .. ' ' .. attrs .. '>'
 end
 
---- Render Pandoc Inlines to an HTML string, trimming whitespace.
---- A single conversion pass per inline run keeps the cost linear.
---- @param inlines pandoc.Inlines
---- @return string
-local function render_inlines_html(inlines)
-  if #inlines == 0 then
-    return ''
-  end
-  local html = pandoc.write(pandoc.Pandoc({ pandoc.Plain(inlines) }), 'html')
-  return (html:gsub('^%s+', ''):gsub('%s+$', ''):gsub('^<p>(.*)</p>$', '%1'))
-end
-
---- Render a single Pandoc Block to an HTML string, trimming whitespace.
---- @param block pandoc.Block
---- @return string
-local function render_block_html(block)
-  local html = pandoc.write(pandoc.Pandoc({ block }), 'html')
-  return (html:gsub('^%s+', ''):gsub('%s+$', ''))
-end
-
 -- ============================================================================
--- LIST PROCESSING (AST WALKER)
+-- MARKER DETECTION
 -- ============================================================================
 
 --- Detect whether an inline element is a "whitespace" token that should be
@@ -270,160 +256,249 @@ local function get_item_fragment_span(item)
   return nil
 end
 
---- Forward declarations for mutual recursion.
-local render_bullet_list_html, render_ordered_list_html
+-- ============================================================================
+-- LIST PROCESSING
+-- ============================================================================
 
---- Render an item's inner content to HTML by walking its Blocks once.
---- Nested fragment-bearing lists are rendered directly to HTML strings to
---- avoid round-tripping through pandoc.write for each nesting level.
---- @param blocks pandoc.Blocks Stripped item blocks
---- @return string
-local function render_item_html(blocks)
-  if #blocks == 0 then
-    return ''
-  end
+-- Only the tags of a marked list are raw HTML. The blocks between them stay
+-- Pandoc blocks, so Quarto and Pandoc still resolve their cross-references,
+-- citations, footnotes, shortcodes and maths.
 
-  local first_block = blocks[1]
+--- The filter that hoists the markers, assigned below because lists nest.
+--- @type table
+local hoist_filter
 
-  if #blocks == 1 and (first_block.t == 'Plain' or first_block.t == 'Para') then
-    return render_inlines_html(first_block.content)
-  end
+--- HTML `type` of an ordered list, by Pandoc list style.
+local ORDERED_LIST_TYPES = {
+  Decimal = '1',
+  Example = '1',
+  LowerAlpha = 'a',
+  UpperAlpha = 'A',
+  LowerRoman = 'i',
+  UpperRoman = 'I',
+}
 
-  local parts = {}
-  for i = 1, #blocks do
-    local block = blocks[i]
-    if block.t == 'BulletList' then
-      table.insert(parts, render_bullet_list_html(block))
-    elseif block.t == 'OrderedList' then
-      table.insert(parts, render_ordered_list_html(block))
-    elseif (block.t == 'Plain' or block.t == 'Para') and i == 1 then
-      table.insert(parts, render_inlines_html(block.content))
+--- Hoist the markers in a run of blocks, with a given incremental state.
+--- @param blocks pandoc.Blocks
+--- @param state boolean Whether list items are incremental in these blocks
+--- @return pandoc.Blocks
+local function hoist_blocks(blocks, state)
+  local outer = incremental
+  incremental = state
+  local hoisted = pandoc.Blocks(blocks):walk(hoist_filter)
+  incremental = outer
+  return hoisted
+end
+
+--- The paragraph `. . .`, which Pandoc reads as a pause.
+local PAUSE = pandoc.Para({
+  pandoc.Str('.'), pandoc.Space(), pandoc.Str('.'), pandoc.Space(), pandoc.Str('.'),
+})
+
+--- Write the tags of each heading that would start a slide as raw HTML.
+--- Pandoc looks for these headings at the top level and inside Divs.
+--- @param blocks pandoc.Blocks
+--- @return pandoc.Blocks
+local function protect_headings(blocks)
+  local slide_level = PANDOC_WRITER_OPTIONS.slide_level or 6
+  local result = pandoc.Blocks({})
+  for _, block in ipairs(blocks) do
+    if block.t == 'Header' and block.level <= slide_level then
+      local tag = 'h' .. block.level
+      result:insert(pandoc.RawBlock('html', open_element(tag, block)))
+      result:insert(pandoc.Plain(block.content))
+      result:insert(pandoc.RawBlock('html', '</' .. tag .. '>'))
     else
-      table.insert(parts, render_block_html(block))
+      if block.t == 'Div' then
+        block.content = protect_headings(block.content)
+      end
+      result:insert(block)
     end
   end
-  return table.concat(parts, '\n')
+  return result
 end
 
---- Render the items of a BulletList or OrderedList as `<li>` lines, hoisting
---- fragment attributes from a leading marker span (or an auto-injected one).
+--- Keep the blocks of an item inside its raw tags.
+--- With raw tags, these blocks are at the top level of the slide, where a
+--- heading or a rule starts a new slide and a pause hides the rest of the slide.
+--- In a Pandoc list, a rule is a line and a pause hides the rest of the item.
+--- @param blocks pandoc.Blocks
+--- @return pandoc.Blocks
+local function protect_blocks(blocks)
+  local result = pandoc.Blocks({})
+  for i, block in ipairs(blocks) do
+    if block == PAUSE then
+      local rest = pandoc.Blocks({ table.unpack(blocks, i + 1) })
+      result:insert(pandoc.Div(rest, pandoc.Attr('', { 'fragment' })))
+      break
+    elseif block.t == 'HorizontalRule' then
+      result:insert(pandoc.RawBlock('html', '<hr />'))
+    else
+      result:insert(block)
+    end
+  end
+  return protect_headings(result)
+end
+
+--- Put raw tags around the blocks of an item, definition or block quote.
+--- @param tag string The element name
+--- @param marker pandoc.Span|nil The element whose attributes go on the tag
+--- @param blocks pandoc.Blocks The content, without its marker
+--- @return pandoc.Blocks
+local function wrap_blocks(tag, marker, blocks)
+  local result = pandoc.Blocks({ pandoc.RawBlock('html', open_element(tag, marker)) })
+  result:extend(protect_blocks(hoist_blocks(blocks, incremental)))
+  result:insert(pandoc.RawBlock('html', '</' .. tag .. '>'))
+  return result
+end
+
+--- Give the marker of an item that has none: in an incremental list, the
+--- fragment that Pandoc would give it.
+--- @return pandoc.Span|nil
+local function get_default_marker()
+  if incremental then
+    return pandoc.Span({}, pandoc.Attr('', { 'fragment' }))
+  end
+  return nil
+end
+
+--- Put raw tags around an item or definition, and hoist its marker onto them.
+--- @param tag string The element name
+--- @param item table List of Blocks
+--- @return pandoc.Blocks
+local function hoist_item(tag, item)
+  local marker = get_item_fragment_span(item) or get_default_marker()
+  return wrap_blocks(tag, marker, strip_leading_fragment(item))
+end
+
+--- Check whether an item of a list has a marker of its own.
 --- @param items table List of items (each is a list of Blocks)
---- @return string[] Lines to append between the list's opening and closing tags
-local function render_list_items_html(items)
-  local lines = {}
-  for _, item in ipairs(items) do
-    local frag_span = get_item_fragment_span(item)
-    local stripped = frag_span and strip_leading_fragment(item) or pandoc.Blocks(item)
-    table.insert(lines,
-      open_fragment_element('li', frag_span)
-      .. render_item_html(stripped)
-      .. '</li>')
-  end
-  return lines
-end
-
---- Render a BulletList to HTML with fragment attributes hoisted to <li>.
---- @param list pandoc.BulletList
---- @return string
-render_bullet_list_html = function(list)
-  local lines = { '<ul>' }
-  for _, line in ipairs(render_list_items_html(list.content)) do
-    table.insert(lines, line)
-  end
-  table.insert(lines, '</ul>')
-  return table.concat(lines, '\n')
-end
-
---- Render an OrderedList to HTML with fragment attributes hoisted to <li>.
---- Preserves start number and list type.
---- @param list pandoc.OrderedList
---- @return string
-render_ordered_list_html = function(list)
-  local type_map = {
-    Decimal = '1',
-    LowerAlpha = 'a',
-    UpperAlpha = 'A',
-    LowerRoman = 'i',
-    UpperRoman = 'I',
-  }
-
-  local ol_attrs = {}
-  if list.start and list.start ~= 1 then
-    table.insert(ol_attrs, 'start="' .. tostring(list.start) .. '"')
-  end
-  local html_type = type_map[list.style]
-  if html_type and html_type ~= '1' then
-    table.insert(ol_attrs, 'type="' .. html_type .. '"')
-  end
-
-  local ol_open = '<ol'
-  if #ol_attrs > 0 then
-    ol_open = ol_open .. ' ' .. table.concat(ol_attrs, ' ')
-  end
-  ol_open = ol_open .. '>'
-
-  local lines = { ol_open }
-  for _, line in ipairs(render_list_items_html(list.content)) do
-    table.insert(lines, line)
-  end
-  table.insert(lines, '</ol>')
-  return table.concat(lines, '\n')
-end
-
---- Render a DefinitionList to HTML with fragment attributes hoisted to <dd>.
---- @param list pandoc.DefinitionList
---- @return string
-local function render_definition_list_html(list)
-  local lines = { '<dl>' }
-  for _, item in ipairs(list.content) do
-    local term = item[1]
-    local definitions = item[2]
-    table.insert(lines, '<dt>' .. render_inlines_html(pandoc.Inlines(term)) .. '</dt>')
-    for _, definition in ipairs(definitions) do
-      local frag_span = get_item_fragment_span(definition)
-      local stripped = frag_span and strip_leading_fragment(definition) or pandoc.Blocks(definition)
-      table.insert(lines,
-        open_fragment_element('dd', frag_span)
-        .. render_item_html(stripped)
-        .. '</dd>')
-    end
-  end
-  table.insert(lines, '</dl>')
-  return table.concat(lines, '\n')
-end
-
---- Check whether a BulletList/OrderedList (or its nested lists) has any
---- fragment span on an item, so unmodified lists can short-circuit.
---- @param items table List of list items
 --- @return boolean
-local function list_has_fragments(items)
+local function has_marked_item(items)
   for _, item in ipairs(items) do
     if get_item_fragment_span(item) then
       return true
     end
-    for _, block in ipairs(item) do
-      if (block.t == 'BulletList' or block.t == 'OrderedList')
-          and list_has_fragments(block.content)
-      then
-        return true
-      end
+  end
+  return false
+end
+
+--- Hoist the markers of a BulletList or OrderedList onto its `<li>`.
+--- @param open string The opening tag of the list
+--- @param close string The closing tag of the list
+--- @param items table List of items (each is a list of Blocks)
+--- @return pandoc.Blocks
+local function hoist_list(open, close, items)
+  local result = pandoc.Blocks({ pandoc.RawBlock('html', open) })
+  for _, item in ipairs(items) do
+    result:extend(hoist_item('li', item))
+  end
+  result:insert(pandoc.RawBlock('html', close))
+  return result
+end
+
+--- Build the opening tag of an OrderedList, as the Pandoc HTML writer does.
+--- @param list pandoc.OrderedList
+--- @return string
+local function open_ordered_list(list)
+  local parts = { '<ol' }
+  if list.style == 'Example' then
+    table.insert(parts, 'class="example"')
+  end
+  if list.start ~= 1 then
+    table.insert(parts, 'start="' .. list.start .. '"')
+  end
+  local html_type = ORDERED_LIST_TYPES[list.style]
+  if html_type then
+    table.insert(parts, 'type="' .. html_type .. '"')
+  end
+  return table.concat(parts, ' ') .. '>'
+end
+
+--- Hoist the markers of a DefinitionList onto its `<dd>`.
+--- @param items table List of {term, definitions} pairs
+--- @return pandoc.Blocks
+local function hoist_definition_list(items)
+  local result = pandoc.Blocks({ pandoc.RawBlock('html', '<dl>') })
+  for _, item in ipairs(items) do
+    result:extend(wrap_blocks('dt', get_default_marker(), pandoc.Blocks({ pandoc.Plain(item[1]) })))
+    for _, definition in ipairs(item[2]) do
+      result:extend(hoist_item('dd', definition))
+    end
+  end
+  result:insert(pandoc.RawBlock('html', '</dl>'))
+  return result
+end
+
+--- Check whether any definition in a DefinitionList has a marker.
+--- @param items table List of {term, definitions} pairs
+--- @return boolean
+local function has_marked_definition(items)
+  for _, item in ipairs(items) do
+    if has_marked_item(item[2]) then
+      return true
     end
   end
   return false
 end
 
---- Check whether any definition in a DefinitionList has a fragment span.
---- @param items table List of {term, definitions} pairs
+--- Give the incremental state inside an element, as the Pandoc HTML writer
+--- does for a Div.
+--- @param classes pandoc.List The classes of the element
 --- @return boolean
-local function definition_list_has_fragments(items)
-  for _, item in ipairs(items) do
-    for _, definition in ipairs(item[2]) do
-      if get_item_fragment_span(definition) then
-        return true
-      end
-    end
+local function get_inner_state(classes)
+  if classes:includes('notes') then
+    return false
   end
-  return false
+  if classes:includes('incremental') then
+    return true
+  end
+  return incremental and not classes:includes('nonincremental')
+end
+
+--- Hoist the markers of each block, and keep one block for one block.
+--- A list with raw tags is several blocks, so it goes in a Div.
+--- @param blocks pandoc.Blocks
+--- @param state boolean Whether list items are incremental in these blocks
+--- @return pandoc.Blocks
+local function hoist_cells(blocks, state)
+  local cells = pandoc.Blocks({})
+  for _, block in ipairs(blocks) do
+    local hoisted = hoist_blocks({ block }, state)
+    cells:insert(#hoisted == 1 and hoisted[1] or pandoc.Div(hoisted))
+  end
+  return cells
+end
+
+--- Check whether Quarto can put each block of a Div in a layout cell of its
+--- own.
+--- @param div pandoc.Div
+--- @return boolean
+local function has_cells(div)
+  local attributes = div.attributes
+  return attributes['layout'] ~= nil
+      or attributes['layout-ncol'] ~= nil
+      or attributes['layout-nrow'] ~= nil
+      or div.classes:includes('cell-output-display')
+end
+
+--- Hoist the markers inside a Div.
+--- A figure does not show its layout to a user filter, so the blocks of every
+--- figure are kept as cells.
+--- @param div pandoc.Div
+--- @return pandoc.Div
+local function hoist_div(div)
+  local state = get_inner_state(div.classes)
+  if div.attributes['__quarto_custom_type'] == 'FloatRefTarget' then
+    for _, slot in ipairs(div.content) do
+      slot.content = hoist_cells(slot.content, state)
+    end
+  elseif has_cells(div) then
+    div.content = hoist_cells(div.content, state)
+  else
+    div.content = hoist_blocks(div.content, state)
+  end
+  return div
 end
 
 -- ============================================================================
@@ -495,6 +570,69 @@ local function check_fragment_element(el)
 end
 
 -- ============================================================================
+-- HOIST PASS
+-- ============================================================================
+
+-- A handler that hoists its own content returns false, so the walk does not
+-- visit that content again.
+hoist_filter = {
+  traverse = 'topdown',
+  Div = function(el)
+    return hoist_div(el), false
+  end,
+  BlockQuote = function(el)
+    local marker = get_item_fragment_span(el.content)
+    if marker then
+      return wrap_blocks('blockquote', marker, strip_leading_fragment(el.content)), false
+    end
+  end,
+  BulletList = function(el)
+    if has_marked_item(el.content) then
+      return hoist_list('<ul>', '</ul>', el.content), false
+    end
+  end,
+  OrderedList = function(el)
+    if has_marked_item(el.content) then
+      return hoist_list(open_ordered_list(el), '</ol>', el.content), false
+    end
+  end,
+  DefinitionList = function(el)
+    if has_marked_definition(el.content) then
+      return hoist_definition_list(el.content), false
+    end
+  end,
+  Table = process_table,
+}
+
+--- Hoist the markers inside a callout or a tabset with an incremental state of
+--- its own. Quarto hides the classes of these elements from the Div handler.
+--- @param el table The Callout or Tabset node
+--- @param parts table The tables whose `content` holds the blocks
+--- @return table|nil
+local function hoist_node(el, parts)
+  local classes = el.attr.classes
+  if not is_revealjs()
+      or not (classes:includes('incremental') or classes:includes('nonincremental')) then
+    return nil
+  end
+  for _, part in ipairs(parts) do
+    part.content = hoist_blocks(quarto.utils.as_blocks(part.content), get_inner_state(classes))
+  end
+  return el
+end
+
+--- Hoist the markers of the whole document, in RevealJS only.
+--- @param doc pandoc.Pandoc
+--- @return pandoc.Pandoc|nil
+local function hoist_document(doc)
+  if not is_revealjs() then
+    return nil
+  end
+  doc.blocks = hoist_blocks(doc.blocks, PANDOC_WRITER_OPTIONS.incremental)
+  return doc
+end
+
+-- ============================================================================
 -- FILTER ENTRY POINT
 -- ============================================================================
 
@@ -509,53 +647,18 @@ return check.guard(checker, {
     Div = check_fragment_element,
   },
   {
-    traverse = 'topdown',
-    BulletList = function(el)
-      if not is_revealjs() then
-        return el
-      end
-      if not list_has_fragments(el.content) then
-        return el
-      end
-      return pandoc.RawBlock('html', render_bullet_list_html(el)), false
+    Callout = function(el)
+      return hoist_node(el, { el })
     end,
-    OrderedList = function(el)
-      if not is_revealjs() then
-        return el
+    Tabset = function(el)
+      local tabs = {}
+      for i = 1, #el.tabs do
+        tabs[i] = el.tabs[i]
       end
-      if not list_has_fragments(el.content) then
-        return el
-      end
-      return pandoc.RawBlock('html', render_ordered_list_html(el)), false
+      return hoist_node(el, tabs)
     end,
-    DefinitionList = function(el)
-      if not is_revealjs() then
-        return el
-      end
-      if not definition_list_has_fragments(el.content) then
-        return el
-      end
-      return pandoc.RawBlock('html', render_definition_list_html(el)), false
-    end,
-    BlockQuote = function(el)
-      if not is_revealjs() then
-        return el
-      end
-      local frag_span = get_item_fragment_span(el.content)
-      if not frag_span then
-        return el
-      end
-      local stripped = strip_leading_fragment(el.content)
-      local html = open_fragment_element('blockquote', frag_span)
-        .. render_item_html(stripped)
-        .. '</blockquote>'
-      return pandoc.RawBlock('html', html), false
-    end,
-    Table = function(el)
-      if not is_revealjs() then
-        return el
-      end
-      return process_table(el)
-    end,
+  },
+  {
+    Pandoc = hoist_document,
   },
 })
