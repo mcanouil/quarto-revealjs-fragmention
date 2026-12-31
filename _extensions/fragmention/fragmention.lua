@@ -241,6 +241,10 @@ local function hoist_blocks(blocks, state)
   return hoisted
 end
 
+--- The slide level of the document, set before the markers are hoisted.
+--- @type integer
+local slide_level
+
 --- The paragraph `. . .`, which Pandoc reads as a pause.
 local PAUSE = pandoc.Para({
   pandoc.Str('.'), pandoc.Space(), pandoc.Str('.'), pandoc.Space(), pandoc.Str('.'),
@@ -251,7 +255,6 @@ local PAUSE = pandoc.Para({
 --- @param blocks pandoc.Blocks
 --- @return pandoc.Blocks
 local function protect_headings(blocks)
-  local slide_level = PANDOC_WRITER_OPTIONS.slide_level or 6
   local result = pandoc.Blocks({})
   for _, block in ipairs(blocks) do
     if block.t == 'Header' and block.level <= slide_level then
@@ -516,6 +519,18 @@ hoist_filter = {
   Table = process_table,
 }
 
+--- Read the slide level and the incremental state that the writer uses.
+--- Quarto 2 gives no number in `PANDOC_WRITER_OPTIONS.slide_level`, and the
+--- default in `PANDOC_WRITER_OPTIONS.incremental`, so the metadata is read too.
+--- @param meta pandoc.Meta
+--- @return boolean state Whether list items are incremental in the document
+local function read_writer_options(meta)
+  local level = meta['slide-level'] and tonumber(pandoc.utils.stringify(meta['slide-level']))
+  slide_level = tonumber(PANDOC_WRITER_OPTIONS.slide_level) or level or 2
+  return PANDOC_WRITER_OPTIONS.incremental == true
+    or (meta.incremental ~= nil and pandoc.utils.stringify(meta.incremental) == 'true')
+end
+
 --- Hoist the markers of the whole document, in RevealJS only.
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc|nil
@@ -523,7 +538,7 @@ local function hoist_document(doc)
   if not is_revealjs() then
     return nil
   end
-  doc.blocks = hoist_blocks(doc.blocks, PANDOC_WRITER_OPTIONS.incremental)
+  doc.blocks = hoist_blocks(doc.blocks, read_writer_options(doc.meta))
   return doc
 end
 

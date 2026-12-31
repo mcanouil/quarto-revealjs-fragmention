@@ -1,0 +1,20 @@
+---
+title: "q2 options, defaults"
+format: revealjs
+filters:
+  - fragmention
+---
+
+## Slide {#slide}
+
+- []{.fragment} First.
+
+  ### Level three
+
+  Text.
+
+- Second.
+
+> []{.fragment} Quoted.
+>
+> ## Level two
