@@ -40,7 +40,8 @@ The rendered deck shows the second form producing `<li class="fragment" data-fra
 2. []{.fragment fragment-index="2"} Second step.
 ```
 
-An item with no marker span is left alone and is visible from the start.
+An item with no marker span is left alone.
+It is visible from the start, unless the list is incremental.
 
 ## Fragment styles
 
@@ -62,7 +63,8 @@ Chromatography
 : []{.fragment fragment-index="2"} A technique to separate mixtures.
 ```
 
-The span is hoisted onto the `<dd>`, so the term and its definition reveal together, which is what a glossary or a question-and-answer slide wants.
+The span is hoisted onto the `<dd>`.
+The term is on the slide from the start, and the definition reveals at its step, as in a question and its answer.
 
 ## Quotes
 

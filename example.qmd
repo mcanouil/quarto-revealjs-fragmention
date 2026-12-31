@@ -28,7 +28,7 @@ An empty marker span at the start of the item is hoisted onto the item itself.
 ## Definitions and quotes
 
 Spectroscopy
-: []{.fragment fragment-index="1"} Revealed with its term.
+: []{.fragment fragment-index="1"} Revealed after its term.
 
 > []{.fragment fragment-index="2"} The whole quote reveals as one.
 
