@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: A wrong option no longer stops a Quarto 2 build. Both versions now show a warning and write the page.
+
 ## 0.5.0 (2026-12-31)
 
 - fix: Keep the content of marked list items, definitions and block quotes as Quarto content, so cross-references, citations, footnotes, shortcodes and maths work in them. (#37)
