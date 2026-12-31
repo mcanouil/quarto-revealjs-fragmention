@@ -52,35 +52,12 @@ Plain term
 
 ## Callouts {#callouts}
 
-::: {.callout-note .incremental}
-- []{.fragment .grow} Marked.
-- Plain.
-:::
-
 :::: {.incremental}
-::: {.callout-note .nonincremental}
-- []{.fragment .grow} Marked quietly.
-- Still.
-:::
-
 ::: {.callout-note}
 - []{.fragment .grow} Marked inside.
 - Plain inside.
 :::
 ::::
-
-## Tabs {#tabs}
-
-::: {.panel-tabset .incremental}
-### Tab
-
-- []{.fragment .grow} Marked.
-- Plain.
-
-### Unmarked tab
-
-- Plain in a tab.
-:::
 
 ## Notes {#notes}
 

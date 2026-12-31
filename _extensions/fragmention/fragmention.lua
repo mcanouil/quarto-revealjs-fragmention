@@ -94,21 +94,6 @@ end
 -- HTML BUILDING
 -- ============================================================================
 
---- HTML special-character escape table for attribute values.
-local HTML_ATTR_ESCAPES = {
-  ['&'] = '&amp;',
-  ['<'] = '&lt;',
-  ['>'] = '&gt;',
-  ['"'] = '&quot;',
-}
-
---- Escape a string for use as an HTML attribute value.
---- @param value string
---- @return string
-local function escape_html_attr(value)
-  return (value:gsub('[&<>"]', HTML_ATTR_ESCAPES))
-end
-
 --- Check whether a Span is an empty fragment marker.
 --- An empty fragment marker is a Span with the "fragment" class and no content.
 --- @param span pandoc.Span
@@ -119,67 +104,40 @@ local function is_empty_fragment_span(span)
       and #span.content == 0
 end
 
---- HTML attribute names that are written without the `data-` prefix.
-local HTML_ATTRIBUTES = {
-  dir = true,
-  lang = true,
-  role = true,
-  style = true,
-  tabindex = true,
-  title = true,
-}
+--- Options that keep an opening tag on one line.
+local WRITER_OPTIONS = pandoc.WriterOptions({ wrap_text = 'wrap-none' })
 
---- Give the name of an attribute in the page, as the Pandoc HTML writer does.
---- HTML names, `data-` names and `aria-` names stay as they are.
---- Other names get the `data-` prefix, so fragment-index becomes
---- data-fragment-index for RevealJS.
---- @param key string
---- @return string
-local function html_attr_name(key)
-  if HTML_ATTRIBUTES[key] or key:match('^data%-') or key:match('^aria%-') then
-    return key
-  end
-  return 'data-' .. key
-end
-
---- Build an HTML attribute string from the identifier, classes and attributes
---- of an element. The attributes are in the order of their names, so two renders
---- give the same page.
---- @param el pandoc.Span|pandoc.Header
---- @return string
-local function build_attrs(el)
-  local parts = {}
-
-  if el.identifier ~= '' then
-    table.insert(parts, 'id="' .. escape_html_attr(el.identifier) .. '"')
-  end
-
-  if #el.classes > 0 then
-    table.insert(parts, 'class="' .. escape_html_attr(table.concat(el.classes, ' ')) .. '"')
-  end
-
-  local keys = {}
-  for key in pairs(el.attributes) do
-    table.insert(keys, key)
-  end
-  table.sort(keys)
-  for _, key in ipairs(keys) do
-    table.insert(parts, html_attr_name(key) .. '="' .. escape_html_attr(el.attributes[key]) .. '"')
-  end
-
-  return table.concat(parts, ' ')
-end
-
---- Build an HTML opening tag with the attributes of an element.
+--- Build an HTML opening tag, with the attributes as the Pandoc HTML writer
+--- gives them: fragment-index becomes data-fragment-index for RevealJS.
 --- @param tag string The element name (e.g. "li", "dd", "blockquote")
---- @param el pandoc.Span|pandoc.Header|nil The element, or nil for a bare tag
+--- @param attr pandoc.Attr|nil The attributes, or nil for a bare tag
 --- @return string
-local function open_element(tag, el)
-  local attrs = el and build_attrs(el) or ''
-  if attrs == '' then
+local function open_element(tag, attr)
+  if not attr then
     return '<' .. tag .. '>'
   end
-  return '<' .. tag .. ' ' .. attrs .. '>'
+  local html = pandoc.write(pandoc.Pandoc({ pandoc.Div({}, attr) }), 'html', WRITER_OPTIONS)
+  return '<' .. tag .. html:match('^<%w+([^>]*>)')
+end
+
+--- Build the opening tag of an OrderedList, as the Pandoc HTML writer does.
+--- @param list pandoc.OrderedList
+--- @return string
+local function open_ordered_list(list)
+  local empty = pandoc.OrderedList({ {} }, list.listAttributes)
+  return pandoc.write(pandoc.Pandoc({ empty }), 'html', WRITER_OPTIONS):match('^<ol[^>]*>')
+end
+
+--- Put raw tags around blocks.
+--- @param open string The opening tag
+--- @param tag string The element name
+--- @param blocks pandoc.Blocks|pandoc.Block[]
+--- @return pandoc.Blocks
+local function enclose(open, tag, blocks)
+  local result = pandoc.Blocks({ pandoc.RawBlock('html', open) })
+  result:extend(blocks)
+  result:insert(pandoc.RawBlock('html', '</' .. tag .. '>'))
+  return result
 end
 
 -- ============================================================================
@@ -268,15 +226,8 @@ end
 --- @type table
 local hoist_filter
 
---- HTML `type` of an ordered list, by Pandoc list style.
-local ORDERED_LIST_TYPES = {
-  Decimal = '1',
-  Example = '1',
-  LowerAlpha = 'a',
-  UpperAlpha = 'A',
-  LowerRoman = 'i',
-  UpperRoman = 'I',
-}
+--- The attributes that Pandoc gives an item of an incremental list.
+local FRAGMENT = pandoc.Attr('', { 'fragment' })
 
 --- Hoist the markers in a run of blocks, with a given incremental state.
 --- @param blocks pandoc.Blocks
@@ -305,9 +256,7 @@ local function protect_headings(blocks)
   for _, block in ipairs(blocks) do
     if block.t == 'Header' and block.level <= slide_level then
       local tag = 'h' .. block.level
-      result:insert(pandoc.RawBlock('html', open_element(tag, block)))
-      result:insert(pandoc.Plain(block.content))
-      result:insert(pandoc.RawBlock('html', '</' .. tag .. '>'))
+      result:extend(enclose(open_element(tag, block.attr), tag, { pandoc.Plain(block.content) }))
     else
       if block.t == 'Div' then
         block.content = protect_headings(block.content)
@@ -329,7 +278,7 @@ local function protect_blocks(blocks)
   for i, block in ipairs(blocks) do
     if block == PAUSE then
       local rest = pandoc.Blocks({ table.unpack(blocks, i + 1) })
-      result:insert(pandoc.Div(rest, pandoc.Attr('', { 'fragment' })))
+      result:insert(pandoc.Div(rest, FRAGMENT))
       break
     elseif block.t == 'HorizontalRule' then
       result:insert(pandoc.RawBlock('html', '<hr />'))
@@ -340,35 +289,15 @@ local function protect_blocks(blocks)
   return protect_headings(result)
 end
 
---- Put raw tags around the blocks of an item, definition or block quote.
+--- Hoist the markers inside an item, definition, term or block quote, and put
+--- its raw tags around it.
 --- @param tag string The element name
---- @param marker pandoc.Span|nil The element whose attributes go on the tag
+--- @param marker pandoc.Span|nil The marker of the element
 --- @param blocks pandoc.Blocks The content, without its marker
 --- @return pandoc.Blocks
-local function wrap_blocks(tag, marker, blocks)
-  local result = pandoc.Blocks({ pandoc.RawBlock('html', open_element(tag, marker)) })
-  result:extend(protect_blocks(hoist_blocks(blocks, incremental)))
-  result:insert(pandoc.RawBlock('html', '</' .. tag .. '>'))
-  return result
-end
-
---- Give the marker of an item that has none: in an incremental list, the
---- fragment that Pandoc would give it.
---- @return pandoc.Span|nil
-local function get_default_marker()
-  if incremental then
-    return pandoc.Span({}, pandoc.Attr('', { 'fragment' }))
-  end
-  return nil
-end
-
---- Put raw tags around an item or definition, and hoist its marker onto them.
---- @param tag string The element name
---- @param item table List of Blocks
---- @return pandoc.Blocks
-local function hoist_item(tag, item)
-  local marker = get_item_fragment_span(item) or get_default_marker()
-  return wrap_blocks(tag, marker, strip_leading_fragment(item))
+local function hoist_element(tag, marker, blocks)
+  local attr = marker and marker.attr or incremental and FRAGMENT or nil
+  return enclose(open_element(tag, attr), tag, protect_blocks(hoist_blocks(blocks, incremental)))
 end
 
 --- Check whether an item of a list has a marker of its own.
@@ -383,51 +312,39 @@ local function has_marked_item(items)
   return false
 end
 
---- Hoist the markers of a BulletList or OrderedList onto its `<li>`.
---- @param open string The opening tag of the list
---- @param close string The closing tag of the list
---- @param items table List of items (each is a list of Blocks)
+--- Hoist the marker of an item or definition onto its raw tags.
+--- @param tag string The element name
+--- @param item table List of Blocks
 --- @return pandoc.Blocks
-local function hoist_list(open, close, items)
-  local result = pandoc.Blocks({ pandoc.RawBlock('html', open) })
-  for _, item in ipairs(items) do
-    result:extend(hoist_item('li', item))
-  end
-  result:insert(pandoc.RawBlock('html', close))
-  return result
+local function hoist_item(tag, item)
+  return hoist_element(tag, get_item_fragment_span(item), strip_leading_fragment(item))
 end
 
---- Build the opening tag of an OrderedList, as the Pandoc HTML writer does.
---- @param list pandoc.OrderedList
---- @return string
-local function open_ordered_list(list)
-  local parts = { '<ol' }
-  if list.style == 'Example' then
-    table.insert(parts, 'class="example"')
+--- Hoist the markers of a BulletList or OrderedList onto its `<li>`.
+--- @param open string The opening tag of the list
+--- @param tag string The element name of the list
+--- @param items table List of items (each is a list of Blocks)
+--- @return pandoc.Blocks
+local function hoist_list(open, tag, items)
+  local blocks = pandoc.Blocks({})
+  for _, item in ipairs(items) do
+    blocks:extend(hoist_item('li', item))
   end
-  if list.start ~= 1 then
-    table.insert(parts, 'start="' .. list.start .. '"')
-  end
-  local html_type = ORDERED_LIST_TYPES[list.style]
-  if html_type then
-    table.insert(parts, 'type="' .. html_type .. '"')
-  end
-  return table.concat(parts, ' ') .. '>'
+  return enclose(open, tag, blocks)
 end
 
 --- Hoist the markers of a DefinitionList onto its `<dd>`.
 --- @param items table List of {term, definitions} pairs
 --- @return pandoc.Blocks
 local function hoist_definition_list(items)
-  local result = pandoc.Blocks({ pandoc.RawBlock('html', '<dl>') })
+  local blocks = pandoc.Blocks({})
   for _, item in ipairs(items) do
-    result:extend(wrap_blocks('dt', get_default_marker(), pandoc.Blocks({ pandoc.Plain(item[1]) })))
+    blocks:extend(hoist_element('dt', nil, pandoc.Blocks({ pandoc.Plain(item[1]) })))
     for _, definition in ipairs(item[2]) do
-      result:extend(hoist_item('dd', definition))
+      blocks:extend(hoist_item('dd', definition))
     end
   end
-  result:insert(pandoc.RawBlock('html', '</dl>'))
-  return result
+  return enclose('<dl>', 'dl', blocks)
 end
 
 --- Check whether any definition in a DefinitionList has a marker.
@@ -442,18 +359,14 @@ local function has_marked_definition(items)
   return false
 end
 
---- Give the incremental state inside an element, as the Pandoc HTML writer
---- does for a Div.
---- @param classes pandoc.List The classes of the element
+--- Give the incremental state inside a Div, as the Pandoc HTML writer does.
+--- @param classes pandoc.List The classes of the Div
 --- @return boolean
 local function get_inner_state(classes)
   if classes:includes('notes') then
     return false
   end
-  if classes:includes('incremental') then
-    return true
-  end
-  return incremental and not classes:includes('nonincremental')
+  return classes:includes('incremental') or (incremental and not classes:includes('nonincremental'))
 end
 
 --- Hoist the markers of each block, and keep one block for one block.
@@ -581,19 +494,18 @@ hoist_filter = {
     return hoist_div(el), false
   end,
   BlockQuote = function(el)
-    local marker = get_item_fragment_span(el.content)
-    if marker then
-      return wrap_blocks('blockquote', marker, strip_leading_fragment(el.content)), false
+    if get_item_fragment_span(el.content) then
+      return hoist_item('blockquote', el.content), false
     end
   end,
   BulletList = function(el)
     if has_marked_item(el.content) then
-      return hoist_list('<ul>', '</ul>', el.content), false
+      return hoist_list('<ul>', 'ul', el.content), false
     end
   end,
   OrderedList = function(el)
     if has_marked_item(el.content) then
-      return hoist_list(open_ordered_list(el), '</ol>', el.content), false
+      return hoist_list(open_ordered_list(el), 'ol', el.content), false
     end
   end,
   DefinitionList = function(el)
@@ -603,23 +515,6 @@ hoist_filter = {
   end,
   Table = process_table,
 }
-
---- Hoist the markers inside a callout or a tabset with an incremental state of
---- its own. Quarto hides the classes of these elements from the Div handler.
---- @param el table The Callout or Tabset node
---- @param parts table The tables whose `content` holds the blocks
---- @return table|nil
-local function hoist_node(el, parts)
-  local classes = el.attr.classes
-  if not is_revealjs()
-      or not (classes:includes('incremental') or classes:includes('nonincremental')) then
-    return nil
-  end
-  for _, part in ipairs(parts) do
-    part.content = hoist_blocks(quarto.utils.as_blocks(part.content), get_inner_state(classes))
-  end
-  return el
-end
 
 --- Hoist the markers of the whole document, in RevealJS only.
 --- @param doc pandoc.Pandoc
@@ -645,18 +540,6 @@ return check.guard(checker, {
     -- fragment element is checked once, whether or not the filter rewrites it.
     Span = check_fragment_element,
     Div = check_fragment_element,
-  },
-  {
-    Callout = function(el)
-      return hoist_node(el, { el })
-    end,
-    Tabset = function(el)
-      local tabs = {}
-      for i = 1, #el.tabs do
-        tabs[i] = el.tabs[i]
-      end
-      return hoist_node(el, tabs)
-    end,
   },
   {
     Pandoc = hoist_document,

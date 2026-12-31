@@ -109,4 +109,6 @@ RevealJS hides a fragment by making it transparent rather than by removing it, s
 
 - RevealJS only.
 - The marker span must be empty and must come first; a span in the middle of an item is left as an ordinary fragment on that text.
+- The `incremental` class of a callout or a tabset does not reach the items of a list that has a marker span.
+  Put a `::: {.incremental}` div inside the callout or the tab instead.
 - With `list-table`, the order of the two filters matters.

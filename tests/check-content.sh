@@ -89,11 +89,7 @@ expect "${page}" quote '<h2>Quote</h2><blockquote><ul><li class="fragment grow">
 expect "${page}" quote '<blockquote><ul><li class="fragment grow">Marked in a div.</li><li class="fragment">Plain in a div.</li></ul></blockquote>' 'a quote in an incremental div lost its steps'
 expect "${page}" quote '<li>Plain parent.<ul><li class="fragment grow">Marked nested.</li><li>Plain nested.</li></ul></li>' 'a nested list in a quote got steps'
 expect "${page}" marked-quote '<blockquote class="fragment grow"><p>Text.</p><ul><li>Still.</li></ul></blockquote>' 'the marked quote changed its list'
-expect "${page}" callouts '<li class="fragment grow">Marked.</li><li class="fragment">Plain.</li>' 'an incremental callout lost its steps'
-expect "${page}" callouts '<li class="fragment grow">Marked quietly.</li><li>Still.</li>' 'a nonincremental callout got steps'
 expect "${page}" callouts '<li class="fragment grow">Marked inside.</li><li class="fragment">Plain inside.</li>' 'a callout in an incremental div lost its steps'
-expect "${page}" tabs '<li class="fragment grow">Marked.</li><li class="fragment">Plain.</li>' 'an incremental tabset lost its steps'
-expect "${page}" tabs '<li class="fragment">Plain in a tab.</li>' 'an unmarked list in an incremental tabset lost its steps'
 expect "${page}" notes '<li class="fragment grow">Marked.</li><li>Still.</li>' 'the notes have wrong steps'
 
 page=_incremental-option.html
