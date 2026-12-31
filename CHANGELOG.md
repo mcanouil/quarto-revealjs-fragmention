@@ -2,10 +2,10 @@
 
 ## Unreleased
 
-- fix: Keep the content of marked list items, definitions and block quotes as Quarto content, so cross-references, citations, footnotes, shortcodes and maths work in them.
-- fix: Keep the incremental steps of the items without a marker when another item of the same list has one.
-- fix: Keep the paragraph spacing of a marked list with several paragraphs per item, as in the same list without a marker.
-- docs: Say that a term is visible before its marked definition, and correct how attribute names are written.
+- fix: Keep the content of marked list items, definitions and block quotes as Quarto content, so cross-references, citations, footnotes, shortcodes and maths work in them. (#37)
+- fix: Keep the incremental steps of the items without a marker when another item of the same list has one. (#37)
+- fix: Keep the paragraph spacing of a marked list with several paragraphs per item, as in the same list without a marker. (#37)
+- docs: Say that a term is visible before its marked definition, and correct how attribute names are written. (#37)
 
 ## 0.4.1 (2026-12-30)
 
