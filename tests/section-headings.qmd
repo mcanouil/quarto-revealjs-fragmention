@@ -1,0 +1,40 @@
+---
+title: "Headings on a section slide"
+format: revealjs
+filters:
+  - fragmention
+_quarto:
+  tests:
+    revealjs:
+      ensureFileRegexMatches:
+        -
+          - '<h1>Section</h1>\s*<ul>\s*<li class="fragment">\s*<p>\s*Item\.\s*</p>\s*<h3 id="item-heading">\s*Deep\s+heading\s*</h3>\s*<p>\s*After\s+the\s+heading\.\s*</p>\s*<div class="inside">\s*<h4 id="div-heading">\s*Heading\s+in\s+a\s+div\s*</h4>\s*<p>\s*Text\.\s*</p>\s*</div>\s*</li>\s*</ul>\s*<blockquote class="fragment">\s*<p>\s*Quoted\.\s*</p>\s*<h3 id="quote-heading">\s*Heading\s+in\s+a\s+quote\s*</h3>\s*<p>\s*After\s+the\s+quoted\s+heading\.\s*</p>\s*</blockquote>\s*</section>'
+        -
+          - '</section>\s*<section id="(item|div|quote)-heading"'
+---
+
+# Section {#section}
+
+- []{.fragment} Item.
+
+  ### Deep heading {#item-heading}
+
+  After the heading.
+
+  ::: {.inside}
+
+  #### Heading in a div {#div-heading}
+
+  Text.
+
+  :::
+
+> []{.fragment} Quoted.
+>
+> ### Heading in a quote {#quote-heading}
+>
+> After the quoted heading.
+
+## Slide {#slide}
+
+The end.
