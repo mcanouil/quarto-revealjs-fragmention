@@ -1,0 +1,59 @@
+---
+title: "Definitions"
+format:
+  revealjs:
+    html-math-method: mathjax
+bibliography: references.bib
+filters:
+  - fragmention
+_quarto:
+  tests:
+    run:
+      extension-test:
+        q2: "Definition lists are not read"
+    revealjs:
+      ensureFileRegexMatches:
+        -
+          - '<dl>\s*<dt>\s*Term\s*</dt>\s*<dd class="fragment grow" data-fragment-index="1">\s*Marked\.\s*<ul>\s*<li>\s*Plain\s+nested\.\s*</li>\s*<li class="fragment">\s*Marked\s+nested\.\s*</li>\s*</ul>\s*</dd>\s*<dd>\s*Plain\.\s*</dd>\s*<dt>\s*Other\s+term\s*</dt>\s*<dd class="fragment">\s*<p>\s*First\s+paragraph\.\s*</p>\s*<p>\s*Second\s+paragraph\.\s*</p>\s*</dd>\s*</dl>'
+          - '<dt>\s*Plain\s+term\s*</dt>\s*<dd>\s*Plain\s+definition\.\s*</dd>'
+          - '<dt>\s*Maths\s+<span class="math inline">\\\(z\^2\\\)</span>\s*</dt>\s*<dd class="fragment">\s*Definition\s+with\s+<span class="citation" data-cites="doe">\(<a [^>]*role="doc-biblioref"[^>]*>Doe\s+2020</a>\)</span>'
+          - '<dt class="fragment">\s*Step\s+term\s*</dt>\s*<dd class="fragment grow">\s*Marked\s+with\s+a\s+step\.\s*</dd>\s*<dt class="fragment">\s*Plain\s+step\s+term\s*</dt>\s*<dd class="fragment">\s*Plain\s+with\s+a\s+step\.\s*</dd>'
+        -
+          - '<span[^>]*class="fragment'
+---
+
+## Definitions {#definitions}
+
+Term
+: []{.fragment .grow fragment-index="1"} Marked.
+
+    - Plain nested.
+    - []{.fragment} Marked nested.
+
+: Plain.
+
+Other term
+
+:   []{.fragment} First paragraph.
+
+    Second paragraph.
+
+## Plain definitions {#plain-definitions}
+
+Plain term
+: Plain definition.
+
+## Incremental {#incremental}
+
+::: {.incremental}
+Step term
+: []{.fragment .grow} Marked with a step.
+
+Plain step term
+: Plain with a step.
+:::
+
+## Content {#content}
+
+Maths $z^2$
+: []{.fragment} Definition with [@doe].

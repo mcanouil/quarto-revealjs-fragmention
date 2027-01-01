@@ -1,0 +1,27 @@
+---
+title: "Slide level"
+format:
+  revealjs:
+    slide-level: 3
+filters:
+  - fragmention
+_quarto:
+  tests:
+    revealjs:
+      ensureFileRegexMatches:
+        -
+          - '<li class="fragment">\s*<p>\s*First\.\s*</p>\s*<h3 id="level-three">\s*Level\s+three\s*</h3>\s*<p>\s*Text\.\s*</p>\s*</li>'
+          - '<li>\s*<p>\s*Second\.\s*</p>\s*</li>'
+        -
+          - '<span[^>]*class="fragment'
+---
+
+## Slide {#slide}
+
+- []{.fragment} First.
+
+  ### Level three
+
+  Text.
+
+- Second.

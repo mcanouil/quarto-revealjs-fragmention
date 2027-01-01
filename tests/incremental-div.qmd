@@ -1,0 +1,78 @@
+---
+title: "Incremental div"
+format: revealjs
+filters:
+  - fragmention
+_quarto:
+  tests:
+    revealjs:
+      ensureFileRegexMatches:
+        -
+          - '<li class="fragment grow">\s*Marked\.\s*</li>\s*<li class="fragment">\s*Plain\.\s*<ul>\s*<li class="fragment">\s*Plain\s+nested\.\s*</li>\s*</ul>\s*</li>'
+          - '<li class="fragment grow">\s*Still\s+marked\.\s*</li>\s*<li>\s*Still\.\s*</li>'
+          - '<li class="fragment grow">\s*Marked\s+again\.\s*</li>\s*<li class="fragment">\s*Plain\s+again\.\s*</li>'
+          - '<li class="fragment grow">\s*Marked\s+outside\.\s*</li>\s*<li>\s*Still\s+outside\.\s*</li>'
+          - '<blockquote>\s*<ul>\s*<li class="fragment grow">\s*Marked\s+in\s+a\s+quote\.\s*</li>\s*<li>\s*Plain\s+in\s+a\s+quote\.\s*</li>\s*</ul>\s*</blockquote>'
+          - '<blockquote>\s*<ul>\s*<li class="fragment grow">\s*Marked\s+in\s+a\s+div\.\s*</li>\s*<li class="fragment">\s*Plain\s+in\s+a\s+div\.\s*</li>\s*</ul>\s*</blockquote>'
+          - '<li>\s*Plain\s+parent\.\s*<ul>\s*<li class="fragment grow">\s*Marked\s+nested\.\s*</li>\s*<li>\s*Plain\s+nested\.\s*</li>\s*</ul>\s*</li>'
+          - '<blockquote class="fragment grow">\s*<p>\s*Text\.\s*</p>\s*<ul>\s*<li>\s*List\s+in\s+a\s+marked\s+quote\.\s*</li>\s*</ul>\s*</blockquote>'
+          - '<li class="fragment grow">\s*Marked\s+inside\.\s*</li>\s*<li class="fragment">\s*Plain\s+inside\.\s*</li>'
+          - '<li class="fragment grow">\s*Marked\s+in\s+the\s+notes\.\s*</li>\s*<li>\s*Plain\s+in\s+the\s+notes\.\s*</li>'
+        -
+          - '<span[^>]*class="fragment'
+---
+
+## Div {#div}
+
+::: {.incremental}
+- []{.fragment .grow} Marked.
+- Plain.
+  - Plain nested.
+
+::: {.nonincremental}
+- []{.fragment .grow} Still marked.
+- Still.
+:::
+
+- []{.fragment .grow} Marked again.
+- Plain again.
+:::
+
+- []{.fragment .grow} Marked outside.
+- Still outside.
+
+## Quote {#quote}
+
+> - []{.fragment .grow} Marked in a quote.
+> - Plain in a quote.
+
+::: {.incremental}
+> - []{.fragment .grow} Marked in a div.
+> - Plain in a div.
+:::
+
+> - Plain parent.
+>   - []{.fragment .grow} Marked nested.
+>   - Plain nested.
+
+## Marked quote {#marked-quote}
+
+> []{.fragment .grow} Text.
+>
+> - List in a marked quote.
+
+## Callouts {#callouts}
+
+::: {.incremental}
+::: {.callout-note}
+- []{.fragment .grow} Marked inside.
+- Plain inside.
+:::
+:::
+
+## Notes {#notes}
+
+::: {.notes}
+- []{.fragment .grow} Marked in the notes.
+- Plain in the notes.
+:::

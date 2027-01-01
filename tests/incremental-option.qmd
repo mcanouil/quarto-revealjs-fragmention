@@ -1,0 +1,41 @@
+---
+title: "Incremental option"
+format:
+  revealjs:
+    incremental: true
+filters:
+  - fragmention
+_quarto:
+  tests:
+    revealjs:
+      ensureFileRegexMatches:
+        -
+          - '<li class="fragment grow">\s*Marked\.\s*</li>\s*<li class="fragment">\s*Plain\.\s*</li>'
+          - '<li class="fragment grow">\s*Marked\s+in\s+a\s+div\.\s*</li>\s*<li>\s*Plain\s+in\s+a\s+div\.\s*</li>'
+          - '<blockquote>\s*<ul>\s*<li class="fragment grow">\s*Marked\s+in\s+a\s+quote\.\s*</li>\s*<li class="fragment">\s*Plain\s+in\s+a\s+quote\.\s*</li>\s*</ul>\s*</blockquote>'
+          - '<li class="fragment grow">\s*Marked\s+in\s+the\s+notes\.\s*</li>\s*<li>\s*Plain\s+in\s+the\s+notes\.\s*</li>'
+        -
+          - '<span[^>]*class="fragment'
+---
+
+## Div {#div}
+
+- []{.fragment .grow} Marked.
+- Plain.
+
+::: {.nonincremental}
+- []{.fragment .grow} Marked in a div.
+- Plain in a div.
+:::
+
+## Quote {#quote}
+
+> - []{.fragment .grow} Marked in a quote.
+> - Plain in a quote.
+
+## Notes {#notes}
+
+::: {.notes}
+- []{.fragment .grow} Marked in the notes.
+- Plain in the notes.
+:::

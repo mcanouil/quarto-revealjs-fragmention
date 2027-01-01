@@ -1,0 +1,27 @@
+---
+title: "Enabled off"
+format: revealjs
+filters:
+  - fragmention
+extensions:
+  fragmention:
+    enabled: false
+_quarto:
+  tests:
+    revealjs:
+      ensureFileRegexMatches:
+        -
+          - '<span class="fragment" data-fragment-index="1"></span>\s+First\.\s*</li>'
+          - '<span class="fragment" data-fragment-index="2"></span>\s+Second\.\s*</li>'
+          - '<blockquote[^>]*>\s*<p><span class="fragment"></span>\s+Quote\.</p>'
+        -
+          - '<(?:li|blockquote)[^>]*class="fragment'
+          - 'tr\.fragment'
+---
+
+## Slide
+
+- []{.fragment fragment-index="1"} First.
+- []{.fragment fragment-index="2"} Second.
+
+> []{.fragment} Quote.

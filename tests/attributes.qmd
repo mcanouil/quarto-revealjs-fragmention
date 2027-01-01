@@ -1,0 +1,29 @@
+---
+title: "Attributes"
+format: revealjs
+filters:
+  - fragmention
+_quarto:
+  tests:
+    revealjs:
+      ensureFileRegexMatches:
+        -
+          - '<li class="fragment" data-fragment-index="2">\s*Second\.\s*</li>'
+          - '<li id="first" class="fragment highlight-red" data-fragment-index="1" style="color: red" title="A (?:<|&lt;)b(?:>|&gt;) tip" aria-label="First" data-key="x" data-caption="y">\s*First <strong>bold</strong> &lt;i&gt;\.\s*</li>'
+          - '<li class="fragment" data-fragment-index="3">\s*Third\.\s*</li>'
+          - '<span class="fragment" data-fragment-index="4">word</span>\s+and\s+a\s+<span class="fragment" data-fragment-index="5"></span>\s+marker\s+in\s+the\s+middle\.'
+          - '<li>\s*<span class="fragment">Leading</span> word\.'
+          - '<li>\s*Text with a\s'
+          - '<li>\s*Plain\.\s*</li>'
+        -
+          - 'data-(?:data-|style=|title=|aria-)'
+---
+
+## Slide
+
+- []{.fragment fragment-index="2"} Second.
+- []{#first .fragment .highlight-red fragment-index="1" style="color: red" title="A <b> tip" aria-label="First" data-key="x" caption="y"} First **bold** &lt;i&gt;.
+- []{.fragment data-fragment-index="3"} Third.
+- [Leading]{.fragment} word.
+- Text with a [word]{.fragment fragment-index="4"} and a []{.fragment fragment-index="5"} marker in the middle.
+- Plain.

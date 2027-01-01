@@ -1,0 +1,32 @@
+---
+title: "Ordered lists"
+format: revealjs
+filters:
+  - fragmention
+_quarto:
+  tests:
+    run:
+      extension-test:
+        q2: "Letters, Roman numbers and example lists are not read as lists"
+    revealjs:
+      ensureFileRegexMatches:
+        -
+          - '<ol start="3" type="a">\s*<li class="fragment">\s*Letter\.\s*</li>\s*<li>\s*Letter\.\s*</li>\s*</ol>'
+          - '<ol start="4" type="i">\s*<li class="fragment">\s*Roman\.\s*</li>\s*</ol>'
+          - '<ol class="example" type="1">\s*<li class="fragment">\s*Example\.\s*</li>\s*</ol>'
+        -
+          - '<span[^>]*class="fragment'
+---
+
+## Slide
+
+c. []{.fragment} Letter.
+d. Letter.
+
+text
+
+iv) []{.fragment} Roman.
+
+text
+
+(@) []{.fragment} Example.

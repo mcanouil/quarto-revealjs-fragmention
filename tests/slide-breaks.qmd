@@ -1,0 +1,53 @@
+---
+title: "Slide breaks"
+format: revealjs
+filters:
+  - fragmention
+_quarto:
+  tests:
+    revealjs:
+      ensureFileRegexMatches:
+        -
+          - '<li class="fragment">\s*<p>\s*Before\.\s*</p>\s*<h2 id="item-heading" class="item-class" data-key="v">\s*Heading\s+in\s+an\s+item\s*</h2>\s*<p>\s*After\s+the\s+heading\.\s*</p>\s*<hr ?/?>\s*<p>\s*After\s+the\s+rule\.\s*</p>\s*<div class="fragment">\s*<p>\s*After\s+the\s+pause\.\s*</p>\s*</div>\s*</li>'
+          - '<li>\s*<p>\s*Plain\s+item\.\s*</p>\s*<div class="inside">\s*<h2 id="div-heading">\s*Heading\s+in\s+a\s+div\s*</h2>\s*<p>\s*Text\.\s*</p>\s*</div>\s*<h3 id="deep-heading">\s*Deep\s+heading\s*</h3>\s*</li>\s*</ul>\s*<p>\s*Text\s+after\.\s*</p>'
+          - '<blockquote class="fragment">\s*<p>\s*Quoted\.\s*</p>\s*<h1 id="quote-heading">\s*Heading\s+in\s+a\s+quote\s*</h1>\s*</blockquote>\s*</section>'
+          - '<section id="next"[^>]*>\s*<h2>Next</h2>\s*<p>The end\.</p>\s*</section>'
+        -
+          - '<span[^>]*class="fragment'
+---
+
+## Breaks {#breaks}
+
+- []{.fragment} Before.
+
+  ## Heading in an item {#item-heading .item-class key="v"}
+
+  After the heading.
+
+  ---
+
+  After the rule.
+
+  . . .
+
+  After the pause.
+
+- Plain item.
+
+  ::: {.inside}
+  ## Heading in a div {#div-heading}
+
+  Text.
+  :::
+
+  ### Deep heading
+
+Text after.
+
+> []{.fragment} Quoted.
+>
+> # Heading in a quote {#quote-heading}
+
+## Next {#next}
+
+The end.
