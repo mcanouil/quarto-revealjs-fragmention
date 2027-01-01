@@ -1,0 +1,41 @@
+---
+title: "Wrong values"
+format: revealjs
+filters:
+  - filters/table-markers.lua
+  - fragmention
+extensions:
+  fragmention:
+    enabled: maybe
+_quarto:
+  tests:
+    revealjs:
+      noErrors: true
+      printsMessage:
+        - level: WARN
+          regex: 'enabled: must be of type "boolean", got "string"'
+          count: 1
+        - level: WARN
+          regex: 'fragment\.fragment-index: must be of type "integer", got "string"'
+          count: 4
+      ensureFileRegexMatches:
+        -
+          - '<li class="fragment" data-fragment-index="first">\s*First\.\s*</li>'
+          - '<li class="fragment" data-fragment-index="2">\s*Second\.\s*</li>'
+          - '<div class="fragment" data-fragment-index="last">\s*<p>\s*A\s+div\.\s*</p>\s*</div>'
+          - '<tr class="(?:fragment odd|odd fragment)" data-fragment-index="row">'
+          - '<td class="fragment" data-fragment-index="cell">\s*Two\s*</td>'
+---
+
+## Slide
+
+- []{.fragment fragment-index="first"} First.
+- []{.fragment fragment-index="2"} Second.
+
+::: {.fragment fragment-index="last"}
+A div.
+:::
+
+| A | B |
+|---|---|
+| []{.fragment .row fragment-index="row"} One | []{.fragment fragment-index="cell"} Two |

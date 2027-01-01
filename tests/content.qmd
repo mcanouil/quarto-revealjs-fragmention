@@ -1,0 +1,54 @@
+---
+title: "Content"
+format:
+  revealjs:
+    html-math-method: mathjax
+bibliography: references.bib
+filters:
+  - fragmention
+_quarto:
+  tests:
+    revealjs:
+      ensureFileRegexMatches:
+        -
+          - '<li class="fragment">\s*Maths\s+<span class="math inline">\\\(x\^2\\\)</span>,\s+<a href="#/?fig-a" class="quarto-xref">Figure[^<]*1</a>,\s+<span class="citation" data-cites="doe">\(<a [^>]*role="doc-biblioref"[^>]*>Doe\s+2020</a>\)</span>,\s+a\s+note<sup>1</sup>\s+and\s+<kbd [^>]*>Ctrl</kbd>'
+          - '<section id="content"[\s\S]*<p>The note of the marked item\.</p>[\s\S]*<section id="second-note"[\s\S]*<p>The note of the plain item\.</p>[\s\S]*<section id="blocks"'
+          - '<li class="fragment">\s*<p>Blocks\.</p>[\s\S]*<code class="sourceCode r">[\s\S]*&lt;b&gt;[\s\S]*<img [^>]*figure\.svg[\s\S]*<td>2\s*</td>\s*</tr>\s*</tbody>\s*</table>\s*</li>'
+          - '<blockquote class="fragment">\s*<p>Quote\s+with\s+<span class="math inline">\\\(q\^2\\\)</span>\s+and\s+<span class="citation" data-cites="doe">\(<a [^>]*role="doc-biblioref"[^>]*>Doe\s+2020</a>\)</span>'
+        -
+          - '<span[^>]*class="fragment'
+          - '<math'
+          - 'tr\.fragment'
+---
+
+## Figure
+
+![A caption.](figure.svg){#fig-a}
+
+## Content {#content}
+
+- []{.fragment} Maths $x^2$, @fig-a, [@doe], a note[^marked] and {{< kbd Ctrl >}}.
+
+[^marked]: The note of the marked item.
+
+## Second note {#second-note}
+
+- Plain item[^plain].
+
+[^plain]: The note of the plain item.
+
+## Blocks {#blocks}
+
+- []{.fragment} Blocks.
+
+  ```r
+  x <- "<b>" # a comment
+  ```
+
+  ![](figure.svg)
+
+  | A | B |
+  |---|---|
+  | 1 | 2 |
+
+> []{.fragment} Quote with $q^2$ and [@doe].

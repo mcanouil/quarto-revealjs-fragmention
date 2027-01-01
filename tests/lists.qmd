@@ -1,0 +1,63 @@
+---
+title: "Lists"
+format: revealjs
+filters:
+  - fragmention
+_quarto:
+  tests:
+    revealjs:
+      ensureFileRegexMatches:
+        -
+          - '<li>\s*Plain\s+parent\.\s*<ol type="1">\s*<li class="fragment">\s*Nested\.\s*<ul>\s*<li class="fragment">\s*Deep\.\s*</li>\s*</ul>\s*</li>\s*<li>\s*Nested\s+plain\.\s*</li>\s*</ol>\s*</li>'
+          - '<li class="fragment">\s*Marked\s+parent\.\s*<ul>\s*<li>\s*Plain\s+child\.\s*<ul>\s*<li class="fragment">\s*Marked\s+grandchild\.\s*</li>\s*</ul>\s*</li>\s*</ul>\s*</li>'
+          - '<div class="outer">\s*<ul>\s*<li class="fragment">\s*<p>\s*Parent\s+in\s+a\s+div\.\s*</p>\s*<div class="inner">\s*<ul>\s*<li class="fragment">\s*In\s+a\s+div\s+in\s+an\s+item\.\s*</li>\s*</ul>\s*</div>\s*</li>\s*</ul>\s*</div>'
+          - '<ol start="5" type="1">\s*<li class="fragment">\s*Number\.\s*</li>\s*</ol>'
+          - '<li class="fragment">\s*<p>\s*First\s+paragraph\.\s*</p>\s*<p>\s*Second\s+paragraph\.\s*</p>\s*</li>\s*<li class="fragment">\s*<p>\s*After\s+the\s+marker\.\s*</p>\s*</li>\s*<li class="fragment">\s*<p>\s*After\s+a\s+line\s+break\.\s*</p>\s*</li>\s*<li class="fragment">\s*<p>\s*After\s+a\s+hard\s+break\.\s*</p>\s*</li>\s*<li>\s*<p>\s*Plain\.\s*</p>\s*</li>\s*</ul>\s*</section>'
+          - '<section id="tail"[^>]*>\s*<h2>Tail</h2>\s*<p>The end\.</p>\s*</section>'
+        -
+          - '<span[^>]*class="fragment'
+---
+
+## Nested {#nested}
+
+- Plain parent.
+  1. []{.fragment} Nested.
+     - []{.fragment} Deep.
+  2. Nested plain.
+- []{.fragment} Marked parent.
+  - Plain child.
+    - []{.fragment} Marked grandchild.
+
+::: {.outer}
+- []{.fragment} Parent in a div.
+
+  ::: {.inner}
+  - []{.fragment} In a div in an item.
+  :::
+:::
+
+## Ordered {#ordered}
+
+5. []{.fragment} Number.
+
+## Loose {#loose}
+
+- []{.fragment} First paragraph.
+
+  Second paragraph.
+
+- []{.fragment}
+
+  After the marker.
+
+- []{.fragment}
+  After a line break.
+
+- []{.fragment}\
+  After a hard break.
+
+- Plain.
+
+## Tail {#tail}
+
+The end.

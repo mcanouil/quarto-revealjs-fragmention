@@ -1,0 +1,26 @@
+---
+title: "Table cells"
+format: revealjs
+filters:
+  - filters/table-markers.lua
+  - fragmention
+_quarto:
+  tests:
+    revealjs:
+      ensureFileRegexMatches:
+        -
+          - '<td>\s*Three\s*</td>\s*<td class="fragment" data-fragment-index="1">\s*Four\s*</td>'
+          - '<td>\s*One\s*</td>'
+          - '\.reveal table tbody tr\.fragment:not\(\.visible\) \{\s*border-color: transparent;'
+          - '\.reveal table tbody tr\.fragment:not\(\.visible\) td,\s*\.reveal table tbody tr\.fragment:not\(\.visible\) th \{\s*border-color: transparent;'
+        -
+          - '<span[^>]*class="fragment'
+---
+
+## Table
+
+| A | B |
+|---|---|
+| One | Two |
+| Three | []{.fragment fragment-index="1"} Four |
+| Five | Six |

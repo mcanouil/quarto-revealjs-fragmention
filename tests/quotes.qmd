@@ -1,0 +1,29 @@
+---
+title: "Quotes"
+format: revealjs
+filters:
+  - fragmention
+_quarto:
+  tests:
+    revealjs:
+      ensureFileRegexMatches:
+        -
+          - '<blockquote class="fragment grow" data-fragment-index="2">\s*<p>\s*Quote\.\s*</p>\s*<ul>\s*<li class="fragment">\s*List\s+in\s+the\s+quote\.\s*</li>\s*<li>\s*Plain\s+item\.\s*</li>\s*</ul>\s*</blockquote>'
+          - '<li class="fragment">\s*<p>\s*Item\s+with\s+a\s+quote\.\s*</p>\s*<blockquote class="fragment">\s*<p>\s*Quote\s+in\s+the\s+item\.\s*</p>\s*</blockquote>\s*</li>'
+          - '<blockquote>\s*<p>\s*Plain\s+quote\.\s*</p>\s*</blockquote>'
+        -
+          - '<span[^>]*class="fragment'
+---
+
+## Quotes {#quotes}
+
+> []{.fragment .grow fragment-index="2"} Quote.
+>
+> - []{.fragment} List in the quote.
+> - Plain item.
+
+- []{.fragment} Item with a quote.
+
+  > []{.fragment} Quote in the item.
+
+> Plain quote.

@@ -1,0 +1,94 @@
+---
+title: "Layouts and containers"
+format: revealjs
+filters:
+  - fragmention
+_quarto:
+  tests:
+    revealjs:
+      ensureFileRegexMatches:
+        -
+          - '<div class="quarto-layout-cell"[^>]*>\s*<ul>\s*<li class="fragment">\s*Left\.\s*</li>\s*<li>\s*Left too\.\s*</li>\s*</ul>\s*</div>\s*(?:</div>\s*<div class="quarto-layout-row">\s*)?<div class="quarto-layout-cell"[^>]*>\s*<p><img [^>]*figure\.svg'
+          - '<div class="quarto-layout-cell"[^>]*>\s*<ul>\s*<li class="fragment">\s*Top\.\s*</li>\s*<li>\s*Top too\.\s*</li>\s*</ul>\s*</div>\s*(?:</div>\s*<div class="quarto-layout-row">\s*)?<div class="quarto-layout-cell"[^>]*>\s*<p><img [^>]*figure\.svg'
+          - '<div id="fig-panel"[\s\S]*<div class="quarto-layout-cell"[^>]*>\s*<ul>\s*<li class="fragment">\s*In a figure\.\s*</li>\s*<li>\s*In a figure too\.\s*</li>\s*</ul>\s*</div>\s*(?:</div>\s*<div class="quarto-layout-row">\s*)?<div class="quarto-layout-cell"[^>]*>\s*<p><img [^>]*figure\.svg'
+          - '<div class="quarto-layout-cell"[^>]*>\s*<ul>\s*<li class="fragment">\s*In a custom layout\.\s*</li>\s*<li>\s*In a custom layout too\.\s*</li>\s*</ul>\s*</div>\s*(?:</div>\s*<div class="quarto-layout-row">\s*)?<div class="quarto-layout-cell"[^>]*>\s*<p><img [^>]*figure\.svg'
+          - '<div class="quarto-layout-cell"[^>]*>\s*<ul>\s*<li class="fragment">\s*Left output\.\s*</li>\s*<li>\s*Left output too\.\s*</li>\s*</ul>\s*</div>\s*(?:</div>\s*<div class="quarto-layout-row">\s*)?<div class="quarto-layout-cell"[^>]*>\s*<p><img [^>]*figure\.svg'
+          - '<div class="[^"]*callout-(?:body|content)">\s*<ul>\s*<li class="fragment">\s*In a callout\.\s*</li>'
+          - '<div class="column"[^>]*>\s*<ul>\s*<li class="fragment">\s*In a column\.\s*</li>'
+          - '<div id="tabset-1-1"[^>]*>\s*<ul>\s*<li class="fragment">\s*In a tab\.\s*</li>'
+        -
+          - '<span[^>]*class="fragment'
+---
+
+## Columns {#columns-layout}
+
+::: {layout-ncol=2}
+- []{.fragment} Left.
+- Left too.
+
+![](figure.svg)
+:::
+
+## Rows {#rows-layout}
+
+::: {layout-nrow=2}
+- []{.fragment} Top.
+- Top too.
+
+![](figure.svg)
+:::
+
+## Figure {#figure-layout}
+
+::: {#fig-panel layout-ncol=2}
+- []{.fragment} In a figure.
+- In a figure too.
+
+![](figure.svg)
+
+Panel caption.
+:::
+
+## Custom {#custom-layout}
+
+::: {layout="[1, 2]"}
+- []{.fragment} In a custom layout.
+- In a custom layout too.
+
+![](figure.svg)
+:::
+
+## Output {#output-layout}
+
+::: {layout="[1, 1]"}
+::: {.cell-output-display}
+- []{.fragment} Left output.
+- Left output too.
+:::
+
+![](figure.svg)
+:::
+
+## Containers {#containers}
+
+::: {.callout-note}
+## Callout title
+
+- []{.fragment} In a callout.
+:::
+
+::: {.columns}
+::: {.column width="50%"}
+- []{.fragment} In a column.
+:::
+
+::: {.column width="50%"}
+Right.
+:::
+:::
+
+::: {.panel-tabset}
+### Tab
+
+- []{.fragment} In a tab.
+:::

@@ -1,9 +1,4 @@
 /.quarto/
 **/*.quarto_ipynb
-/_extensions/
-/_*.html
-/_*_files/
-/_content-plain.qmd
-/q2-*.html
-/q2-*.log
-/q2-*_files/
+/_output/
+/_results/

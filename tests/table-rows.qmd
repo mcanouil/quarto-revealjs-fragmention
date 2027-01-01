@@ -1,0 +1,37 @@
+---
+title: "Table rows"
+format: revealjs
+filters:
+  - filters/table-markers.lua
+  - fragmention
+_quarto:
+  tests:
+    revealjs:
+      ensureFileRegexMatches:
+        -
+          - '<tr class="(?:fragment odd|odd fragment)" data-fragment-index="1">\s*<td>\s*One\s*</td>'
+          - '<tr class="(?:fragment odd|odd fragment)" data-fragment-index="2">\s*<td>\s*Five\s*</td>'
+          - '<tr class="(?:fragment odd|odd fragment)" data-fragment-index="1">\s*<td>\s*Uno\s*</td>'
+          - '<td>\s*Three\s*</td>\s*<td>\s*Four\s*</td>'
+          - '\.reveal table tbody tr\.fragment:not\(\.visible\) \{\s*border-color: transparent;'
+          - '\.reveal table tbody tr\.fragment:not\(\.visible\) td,\s*\.reveal table tbody tr\.fragment:not\(\.visible\) th \{\s*border-color: transparent;'
+        -
+          - 'tr\.fragment:not\(\.visible\) \{[\s\S]*tr\.fragment:not\(\.visible\) \{'
+          - '<span[^>]*class="fragment'
+---
+
+## Table
+
+| A | B |
+|---|---|
+| []{.fragment .row fragment-index="1"} One | Two |
+| Three | Four |
+| []{.fragment .row fragment-index="2"} Five | Six |
+
+## Other table
+
+| A | B |
+|---|---|
+| []{.fragment .row fragment-index="1"} Uno | Two |
+| Three | Cuatro |
+| Cinco | Six |

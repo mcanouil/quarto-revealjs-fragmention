@@ -1,0 +1,23 @@
+---
+title: "HTML"
+format: html
+filters:
+  - fragmention
+_quarto:
+  tests:
+    html:
+      ensureFileRegexMatches:
+        -
+          - '<span class="fragment" data-fragment-index="1"></span>\s+First\.\s*</li>'
+          - '<span class="fragment" data-fragment-index="2"></span>\s+Second\.\s*</li>'
+          - '<blockquote[^>]*>\s*<p><span class="fragment"></span>\s+Quote\.</p>'
+        -
+          - '<(?:li|blockquote)[^>]*class="fragment'
+---
+
+## Slide
+
+- []{.fragment fragment-index="1"} First.
+- []{.fragment fragment-index="2"} Second.
+
+> []{.fragment} Quote.
