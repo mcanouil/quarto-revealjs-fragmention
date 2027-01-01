@@ -4,6 +4,7 @@
 
 - fix: A wrong option no longer stops a Quarto 2 build. Both versions now show a warning and write the page. (#39)
 - fix: A marked item that holds a heading no longer stops a Quarto 2 build, and Quarto 2 follows the `incremental` option. (#40)
+- fix: A heading inside a marked item or block quote stays on its slide when the slide starts with a heading above the slide level. Before, that heading and the text after it were on no slide.
 
 ## 0.5.0 (2026-12-31)
 

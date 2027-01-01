@@ -241,23 +241,21 @@ local function hoist_blocks(blocks, state)
   return hoisted
 end
 
---- The slide level of the document, set before the markers are hoisted.
---- @type integer
-local slide_level
-
 --- The paragraph `. . .`, which Pandoc reads as a pause.
 local PAUSE = pandoc.Para({
   pandoc.Str('.'), pandoc.Space(), pandoc.Str('.'), pandoc.Space(), pandoc.Str('.'),
 })
 
---- Write the tags of each heading that would start a slide as raw HTML.
---- Pandoc looks for these headings at the top level and inside Divs.
+--- Write the tags of each heading as raw HTML.
+--- Pandoc looks for headings at the top level and inside Divs. It starts a slide
+--- at a heading up to the slide level, and on the slide of a higher heading it
+--- also moves each deeper heading, with the text after it, out of the slide.
 --- @param blocks pandoc.Blocks
 --- @return pandoc.Blocks
 local function protect_headings(blocks)
   local result = pandoc.Blocks({})
   for _, block in ipairs(blocks) do
-    if block.t == 'Header' and block.level <= slide_level then
+    if block.t == 'Header' then
       local tag = 'h' .. block.level
       result:extend(enclose(open_element(tag, block.attr), tag, { pandoc.Plain(block.content) }))
     else
@@ -519,14 +517,12 @@ hoist_filter = {
   Table = process_table,
 }
 
---- Read the slide level and the incremental state that the writer uses.
---- Quarto 2 gives no number in `PANDOC_WRITER_OPTIONS.slide_level`, and the
---- default in `PANDOC_WRITER_OPTIONS.incremental`, so the metadata is read too.
+--- Read the incremental state that the writer uses.
+--- Quarto 2 always gives the default in `PANDOC_WRITER_OPTIONS.incremental`, so
+--- the metadata is read too.
 --- @param meta pandoc.Meta
---- @return boolean state Whether list items are incremental in the document
-local function read_writer_options(meta)
-  local level = meta['slide-level'] and tonumber(pandoc.utils.stringify(meta['slide-level']))
-  slide_level = tonumber(PANDOC_WRITER_OPTIONS.slide_level) or level or 2
+--- @return boolean Whether list items are incremental in the document
+local function is_incremental(meta)
   return PANDOC_WRITER_OPTIONS.incremental == true
     or (meta.incremental ~= nil and pandoc.utils.stringify(meta.incremental) == 'true')
 end
@@ -538,7 +534,7 @@ local function hoist_document(doc)
   if not is_revealjs() then
     return nil
   end
-  doc.blocks = hoist_blocks(doc.blocks, read_writer_options(doc.meta))
+  doc.blocks = hoist_blocks(doc.blocks, is_incremental(doc.meta))
   return doc
 end
 
